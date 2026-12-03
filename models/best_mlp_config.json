@@ -1,0 +1,46 @@
+{
+  "drop_state": true,
+  "n_features": 78,
+  "loss": "binary_focal_crossentropy",
+  "focal_alpha": 0.75,
+  "focal_gamma": 2.0,
+  "best_config": {
+    "epochs": 100,
+    "learning_rate": 0.001,
+    "hidden_layers": 3,
+    "neurons": 64,
+    "activation": "sigmoid",
+    "dropout": 0.3,
+    "batch_size": 512
+  },
+  "cv_metrics_default_050": {
+    "Accuracy": 0.9386,
+    "Precision": 0.4464,
+    "Recall": 0.5168,
+    "F1-Score": 0.479,
+    "AUC-ROC": 0.8907,
+    "PR-AUC": 0.4092,
+    "AUC-ROC_std": 0.0024,
+    "F1_std": 0.0087,
+    "Avg_Epoch_Stop": 22.6,
+    "Waktu (detik)": 185.1
+  },
+  "threshold_optimal_f1": 0.49,
+  "metrics_optimal_f1": {
+    "Accuracy": 0.9375,
+    "Precision": 0.4398,
+    "Recall": 0.526,
+    "F1-Score": 0.479,
+    "AUC-ROC": 0.8895,
+    "PR-AUC": 0.3735
+  },
+  "threshold_skrining_recall75": 0.37,
+  "metrics_skrining_recall75": {
+    "Accuracy": 0.8473,
+    "Precision": 0.2275,
+    "Recall": 0.7501,
+    "F1-Score": 0.3491,
+    "AUC-ROC": 0.8895,
+    "PR-AUC": 0.3735
+  }
+}
