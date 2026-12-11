@@ -1,0 +1,79 @@
+Peringkat,Fitur,Mean_Abs_SHAP
+1,Sex_Male,0.02546138
+2,ChestScan_Yes,0.024991611
+3,HadAngina_Yes,0.021809518
+4,GeneralHealth_Excellent,0.010244733
+5,RemovedTeeth_None of them,0.009875235
+6,GeneralHealth_Very good,0.009826261
+7,AgeCategory_Age 80 or older,0.009504286
+8,AgeCategory_Age 18 to 24,0.008344776
+9,SmokerStatus_Never smoked,0.008077583
+10,HadStroke_Yes,0.007781052
+11,AgeCategory_Age 35 to 39,0.0069861775
+12,AlcoholDrinkers_Yes,0.006860701
+13,AgeCategory_Age 70 to 74,0.00668699
+14,AgeCategory_Age 25 to 29,0.0063130315
+15,AgeCategory_Age 40 to 44,0.006123021
+16,AgeCategory_Age 75 to 79,0.005802274
+17,RemovedTeeth_1 to 5,0.0057688435
+18,AgeCategory_Age 30 to 34,0.0056114304
+19,GeneralHealth_Fair,0.0055066617
+20,CovidPos_Yes,0.0053639584
+21,HadDiabetes_No,0.0046071038
+22,LastCheckupTime_Within past year (anytime less than 12 months ago),0.0042203255
+23,FluVaxLast12_Yes,0.0042150905
+24,AgeCategory_Age 65 to 69,0.003906343
+25,WeightInKilograms,0.003865463
+26,"TetanusLast10Tdap_No, did not receive any tetanus shot in the past 10 years",0.0036986067
+27,HeightInMeters,0.0034678518
+28,"RaceEthnicityCategory_White only, Non-Hispanic",0.0034386883
+29,AgeCategory_Age 45 to 49,0.0033885313
+30,CovidPos_No,0.0033280663
+31,DifficultyWalking_Yes,0.0032599054
+32,SmokerStatus_Current smoker - now smokes every day,0.0031077692
+33,HadDiabetes_Yes,0.00301056
+34,RemovedTeeth_All,0.0029304416
+35,PneumoVaxEver_Yes,0.0029054754
+36,DeafOrHardOfHearing_Yes,0.002785282
+37,BMI,0.0025486932
+38,GeneralHealth_Poor,0.0023478684
+39,HadCOPD_Yes,0.002316982
+40,"TetanusLast10Tdap_Yes, received tetanus shot but not sure what type",0.0021892283
+41,"RaceEthnicityCategory_Black only, Non-Hispanic",0.0021117786
+42,HadKidneyDisease_Yes,0.0020857973
+43,AgeCategory_Age 60 to 64,0.0020739762
+44,AgeCategory_Age 50 to 54,0.0020438032
+45,BlindOrVisionDifficulty_Yes,0.0019922059
+46,PhysicalHealthDays,0.0016599649
+47,HighRiskLastYear_Yes,0.001602174
+48,"TetanusLast10Tdap_Yes, received tetanus shot, but not Tdap",0.0015735085
+49,SleepHours,0.0015268537
+50,GeneralHealth_Good,0.0015058167
+51,DifficultyErrands_Yes,0.0014581743
+52,LastCheckupTime_5 or more years ago,0.0013427067
+53,"TetanusLast10Tdap_Yes, received Tdap",0.0013159867
+54,HadAsthma_Yes,0.0012480814
+55,HIVTesting_Yes,0.0010907633
+56,SmokerStatus_Current smoker - now smokes some days,0.001036653
+57,CovidPos_Tested positive using home test without a health professional,0.0010327083
+58,ECigaretteUsage_Not at all (right now),0.0010083508
+59,HadDepressiveDisorder_Yes,0.0009835385
+60,HadArthritis_Yes,0.0009768667
+61,"RaceEthnicityCategory_Multiracial, Non-Hispanic",0.0007520208
+62,DifficultyConcentrating_Yes,0.000673493
+63,LastCheckupTime_Within past 5 years (2 years but less than 5 years ago),0.00061498466
+64,"RemovedTeeth_6 or more, but not all",0.0006017068
+65,PhysicalActivities_Yes,0.0005930606
+66,ECigaretteUsage_Never used e-cigarettes in my entire life,0.0005401961
+67,MentalHealthDays,0.000514794
+68,SmokerStatus_Former smoker,0.0005074537
+69,"RaceEthnicityCategory_Other race only, Non-Hispanic",0.0004480087
+70,"HadDiabetes_No, pre-diabetes or borderline diabetes",0.00044212618
+71,HadSkinCancer_Yes,0.00042088446
+72,AgeCategory_Age 55 to 59,0.0003244094
+73,ECigaretteUsage_Use them every day,0.00023604954
+74,RaceEthnicityCategory_Hispanic,0.00020157296
+75,ECigaretteUsage_Use them some days,0.00015737643
+76,LastCheckupTime_Within past 2 years (1 year but less than 2 years ago),0.000121604106
+77,DifficultyDressingBathing_Yes,8.826249e-05
+78,"HadDiabetes_Yes, but only during pregnancy (female)",2.8498198e-05

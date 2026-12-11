@@ -1,0 +1,715 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+    --page-pad-x: clamp(1.75rem, 2.6vw, 2.5rem);
+    --card-gap: 16px;
+    --headbar-min-h: 98px;
+    --headbar-pad-top: 34px;
+    --headbar-pad-bottom: 16px;
+}
+
+html, body, [class*="css"] {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #0F172A;
+}
+
+.stApp {
+    background-color: #F4F7FE;
+}
+
+.num-val, [data-testid="stMetricValue"] {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Tag code netral bersih */
+code {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 4px !important;
+    padding: 1px 6px !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+/* Hilangkan gangguan header bawaan Streamlit; tampilkan tombol menu utuh di headbar */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+}
+header[data-testid="stHeader"] button,
+[data-testid="stToolbar"] button,
+[data-testid="stMainMenu"] {
+    pointer-events: auto !important;
+}
+[data-testid="stAppDeployButton"] {
+    display: none !important;
+}
+[data-testid="stToolbar"] {
+    position: fixed !important;
+    top: 32px !important;
+    left: 0 !important;
+    right: 16px !important;
+    width: auto !important;
+    height: auto !important;
+    z-index: 120 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+}
+[data-testid="stToolbar"] svg,
+[data-testid="stToolbar"] button {
+    color: #475569 !important;
+    fill: #475569 !important;
+}
+
+/* Pastikan parent tidak memblokir position: sticky dan tidak memicu scroll horizontal */
+[data-testid="stAppViewContainer"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stMainBlockContainer"] > div,
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"],
+.main {
+    overflow: visible !important;
+}
+[data-testid="stMain"] {
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+}
+
+/* Batas kontainer & spasi kiri-kanan responsif di seluruh 5 halaman */
+[data-testid="stMainBlockContainer"],
+.block-container {
+    padding-top: 0 !important;
+    padding-left: var(--page-pad-x) !important;
+    padding-right: var(--page-pad-x) !important;
+    padding-bottom: 2.5rem !important;
+    max-width: 1460px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+/* Netralkan margin-bottom: -1rem bawaan Streamlit pada blok Markdown HTML */
+[data-testid="stMarkdown"],
+[data-testid="stMarkdownContainer"] {
+    margin-bottom: 0 !important;
+}
+[data-testid="stMarkdownContainer"] > p:last-child,
+[data-testid="stMarkdownContainer"] table {
+    margin-bottom: 0 !important;
+}
+
+/* Jarak vertikal global seragam 16px antar-kartu & 12px di dalam kartu */
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"],
+[data-testid="stColumn"] [data-testid="stVerticalBlock"] {
+    gap: var(--card-gap) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
+[data-testid="stLayoutWrapper"]:has(> [data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"] {
+    gap: 12px !important;
+}
+
+/* Hilangkan celah flex dari blok <style> agar headbar mulai tepat di top: 0 */
+[data-testid="stElementContainer"]:has(style) {
+    display: none !important;
+}
+
+/* Sticky Headbar Global solid #F4F7FE penuh hingga tepi kanan tanpa ghosting */
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.sticky-headbar) {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+    margin-top: 0 !important;
+    margin-left: calc(var(--page-pad-x) * -1) !important;
+    margin-right: calc(var(--page-pad-x) * -1) !important;
+    margin-bottom: 4px !important;
+    width: calc(100% + (var(--page-pad-x) * 2)) !important;
+    max-width: none !important;
+    padding: 0 !important;
+    background-color: #F4F7FE !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    box-sizing: border-box !important;
+}
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.sticky-headbar) [data-testid="stMarkdown"],
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.sticky-headbar) [data-testid="stMarkdownContainer"] {
+    width: 100% !important;
+    max-width: none !important;
+}
+.sticky-headbar {
+    width: 100%;
+    min-height: var(--headbar-min-h);
+    background: transparent;
+    border-radius: 0 !important;
+    padding: var(--headbar-pad-top) calc(var(--page-pad-x) + 36px) var(--headbar-pad-bottom) var(--page-pad-x);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.sticky-headbar h1.page-title,
+.stMarkdown h1.page-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: clamp(24px, 1.8vw, 29px) !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 4px 0 !important;
+    padding: 0 !important;
+    color: #0F172A !important;
+}
+.sticky-headbar p.page-subtitle,
+.stMarkdown p.page-subtitle {
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #64748B !important;
+}
+
+/* Sidebar Fixed Cobalt Blue (#1A56F0) responsif & sejajar horizontal dengan Headbar */
+[data-testid="stSidebar"] {
+    background-color: #1A56F0;
+    border-right: none !important;
+    box-shadow: none !important;
+    height: 100dvh !important;
+}
+[data-testid="stSidebar"][aria-expanded="true"] {
+    min-width: clamp(248px, 17.5vw, 268px);
+    max-width: clamp(252px, 18vw, 272px);
+}
+[data-testid="stSidebar"] * {
+    color: #FFFFFF;
+}
+[data-testid="stSidebarContent"] {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh !important;
+    position: relative;
+}
+[data-testid="stSidebarHeader"] {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+[data-testid="stSidebarCollapseButton"] {
+    position: absolute !important;
+    top: 38px !important;
+    right: 10px !important;
+    z-index: 30 !important;
+}
+[data-testid="stSidebarUserContent"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    padding-top: 0 !important;
+    padding-bottom: 22px !important;
+}
+[data-testid="stSidebarUserContent"] > div:first-child,
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    gap: 0.35rem;
+}
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] > div:last-child {
+    margin-top: auto !important;
+    padding-top: 16px;
+}
+.sidebar-brand-bar {
+    min-height: var(--headbar-min-h);
+    padding: var(--headbar-pad-top) 26px var(--headbar-pad-bottom) 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+.sidebar-brand-title {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+/* Tombol Navigasi Sidebar Rata Kiri + Ikon */
+[data-testid="stSidebar"] .stButton > button {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 10px 14px !important;
+    gap: 10px !important;
+    border-radius: 10px !important;
+    min-height: 42px !important;
+    font-size: 13.5px !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    box-shadow: none !important;
+}
+[data-testid="stSidebar"] .stButton > button > div {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    width: 100%;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    color: rgba(255, 255, 255, 0.86) !important;
+    font-weight: 500 !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+}
+
+/* Permukaan Kartu Klinis Bersih (border #E2E8F0, radius 12px, tanpa margin-bottom ganda) */
+.clinical-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 0 !important;
+    box-sizing: border-box;
+}
+.card-header-clean {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.card-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.3;
+}
+.card-sub {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12.5px;
+    color: #64748B;
+    margin: 2px 0 0 0;
+    line-height: 1.4;
+}
+.pill-meta {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #475569;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+/* Kartu CTA Biru Dashboard (#1A56F0) dengan Tombol Putih Penuh */
+.st-key-cta_biru_card {
+    background-color: #1A56F0 !important;
+    border-radius: 12px !important;
+    padding: 18px 20px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Sejajarkan tepi bawah kolom kiri & kanan Dashboard dengan rantai flex utuh */
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) {
+    align-items: stretch !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    height: auto !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] :has(.dash-stretch-card) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > :not(:has(.dash-stretch-card)),
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] > div > [data-testid="stVerticalBlock"] > :not(:has(.dash-stretch-card)) {
+    flex: 0 0 auto !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] > div > [data-testid="stVerticalBlock"],
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {
+    gap: var(--card-gap) !important;
+}
+[data-testid="stHorizontalBlock"]:has(.dash-stretch-card) .dash-stretch-card {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Stretch penuh kartu Ringkasan Kalibrasi di Baris 3 Evaluasi Model */
+[data-testid="stLayoutWrapper"]:has(.kalibrasi-stretch) > [data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kalibrasi-stretch) > div,
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kalibrasi-stretch) [data-testid="stVerticalBlock"],
+[data-testid="stLayoutWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch),
+[data-testid="stLayoutWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch) > div,
+[data-testid="stLayoutWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch) [data-testid="stMarkdown"],
+[data-testid="stLayoutWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch) [data-testid="stMarkdownContainer"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch),
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch) > div,
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stElementContainer"]:has(.kalibrasi-stretch) [data-testid="stMarkdownContainer"] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+}
+
+/* Stretch penuh kartu Panduan Beeswarm & Penjelasan Lokal sejajar atas-bawah dengan plot */
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) {
+    align-items: stretch !important;
+}
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) > [data-testid="stColumn"] {
+    display: flex !important;
+    flex-direction: column !important;
+}
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) > [data-testid="stColumn"] > div,
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) > [data-testid="stColumn"] > div > [data-testid="stVerticalBlock"],
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+}
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) [data-testid="stElementContainer"]:has(.shap-guide-stretch),
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) [data-testid="stElementContainer"]:has(.shap-guide-stretch) > div,
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) [data-testid="stElementContainer"]:has(.shap-guide-stretch) [data-testid="stMarkdown"],
+[data-testid="stHorizontalBlock"]:has(.shap-guide-stretch) [data-testid="stElementContainer"]:has(.shap-guide-stretch) [data-testid="stMarkdownContainer"] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+}
+.st-key-cta_biru_card .stButton > button {
+    background-color: #FFFFFF !important;
+    color: #1A56F0 !important;
+    border: 1px solid #FFFFFF !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    padding: 10px 16px !important;
+}
+.st-key-cta_biru_card .stButton > button:hover {
+    background-color: #F1F5FF !important;
+    color: #1444C4 !important;
+    border-color: #F1F5FF !important;
+}
+
+/* Pill-Bar Hover Tooltip (tidak terpotong di tepi atas) */
+.pill-tooltip {
+    position: absolute;
+    top: -44px;
+    left: 50%;
+    transform: translate(-50%, 2px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 25;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+.pill-col:hover .pill-tooltip {
+    opacity: 1;
+    transform: translate(-50%, -4px);
+}
+.pill-col:hover .pill-bar-dom {
+    background: #B91C1C !important;
+}
+.pill-col:hover .pill-bar-sup {
+    background: #475569 !important;
+}
+
+/* Riwayat Skrining: Grid 2 Kolom Faktor Utama & Sticky Header Tabel Internal Scroll */
+.riwayat-faktor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+@media (max-width: 768px) {
+    .riwayat-faktor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.riwayat-table-shell {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 150px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #FFFFFF;
+    overflow: hidden;
+}
+.riwayat-table-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+@media (max-width: 768px) {
+    .riwayat-table-shell {
+        min-height: 240px;
+    }
+}
+.riwayat-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+/* BMI Banner Netral & Keselarasan Baris Bagian A */
+.bmi-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 9px 14px;
+    margin: 0;
+    font-size: 12.5px;
+    color: #475569;
+}
+.st-key-slider_tidur_align [data-testid="stSlider"] {
+    padding-top: 10px !important;
+}
+
+/* Proporsi Penuh Confusion Matrix & Pemusatan Gambar Analisis SHAP */
+.st-key-img_cm_wrap [data-testid="stImage"],
+.st-key-img_cm_wrap [data-testid="stImageContainer"],
+.st-key-img_cm_wrap [data-testid="stFullScreenFrame"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.img-cm-wrap img,
+.st-key-img_cm_wrap img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+.st-key-img_cal_wrap [data-testid="stImage"],
+.st-key-img_cal_wrap [data-testid="stImageContainer"],
+.st-key-img_cal_wrap [data-testid="stFullScreenFrame"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.st-key-img_cal_wrap img {
+    max-height: 385px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+.st-key-shap_cmp_wrap [data-testid="stImage"],
+.st-key-shap_cmp_wrap [data-testid="stImageContainer"],
+.st-key-shap_cmp_wrap [data-testid="stFullScreenFrame"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.st-key-shap_cmp_wrap img {
+    max-height: 410px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+.shap-plot-wrap [data-testid="stImage"],
+.shap-plot-wrap [data-testid="stImageContainer"],
+.st-key-shap_plot_mlp [data-testid="stImage"],
+.st-key-shap_plot_mlp [data-testid="stImageContainer"],
+.st-key-shap_plot_mlp [data-testid="stFullScreenFrame"],
+.st-key-shap_plot_rf [data-testid="stImage"],
+.st-key-shap_plot_rf [data-testid="stImageContainer"],
+.st-key-shap_plot_rf [data-testid="stFullScreenFrame"],
+.st-key-shap_plot_lokal [data-testid="stImage"],
+.st-key-shap_plot_lokal [data-testid="stImageContainer"],
+.st-key-shap_plot_lokal [data-testid="stFullScreenFrame"] {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.shap-plot-wrap img,
+.st-key-shap_plot_mlp img,
+.st-key-shap_plot_rf img {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 465px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+.st-key-shap_plot_lokal img {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 440px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+/* Catatan Klinis & Metodologis Responsif (Analisis SHAP — 3 Kolom) */
+.shap-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.6;
+}
+@media (max-width: 960px) {
+    .shap-notes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Kontainer Form Skrining Pasien: tanpa border/padding & jarak antar-kartu 16px */
+[data-testid="stForm"] {
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+[data-testid="stForm"] > [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"],
+[data-testid="stForm"] > [data-testid="stVerticalBlock"] {
+    gap: var(--card-gap) !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Tombol Utama & Sekunder di Konten Utama */
+.stButton > button[kind="primary"],
+[data-testid="stFormSubmitButton"] > button {
+    background-color: #1A56F0;
+    border: 1px solid #1A56F0;
+    border-radius: 10px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+.stButton > button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] > button:hover {
+    background-color: #1444C4;
+    border-color: #1444C4;
+    color: #FFFFFF;
+}
+[data-testid="stFormSubmitButton"] > button p {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+.stButton > button[kind="secondary"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    color: #475569;
+    font-weight: 500;
+    font-size: 12.5px;
+}
+.stButton > button[kind="secondary"]:hover {
+    border-color: #1A56F0;
+    color: #1A56F0;
+}
+
+/* Kontainer Kartu Streamlit & Expander (Streamlit 1.60 + fallback) */
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stLayoutWrapper"]:not([class*="st-key-"]):not(:has(.dash-stretch-card)):not(:has(.st-key-cta_biru_card)) > [data-testid="stVerticalBlock"]:not([class*="st-key-"]) {
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+    border-radius: 12px !important;
+    margin-bottom: 0 !important;
+}
+/* Kunci warna Cobalt Blue kartu CTA agar tidak tertimpa aturan kartu putih */
+[data-testid="stLayoutWrapper"].st-key-cta_biru_card > [data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlock"].st-key-cta_biru_card,
+.st-key-cta_biru_card {
+    background-color: #1A56F0 !important;
+    border-color: #1A56F0 !important;
+    border-radius: 12px !important;
+}
+[data-testid="stExpander"] {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+/* Grid Murni 2x2 Sejajar Piksel-demi-Piksel pada Halaman Panduan & Etika */
+.panduan-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--card-gap);
+    align-items: stretch;
+}
+@media (max-width: 960px) {
+    .panduan-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.panduan-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    word-wrap: break-word;
+}
+
+/* Tabs (Sub-tabs Analisis SHAP) */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: none;
+}
+.stTabs [data-baseweb="tab"] {
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    padding: 8px 14px;
+}
+.stTabs [aria-selected="true"] {
+    color: #1A56F0 !important;
+    font-weight: 600 !important;
+}

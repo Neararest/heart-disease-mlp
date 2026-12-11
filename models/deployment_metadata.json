@@ -1,0 +1,296 @@
+{
+  "artifacts": {
+    "primary_mlp_model": "models/best_mlp.keras",
+    "comparison_rf_model": "models/random_forest.joblib",
+    "preprocessor": "models/preprocessor.joblib",
+    "shap_background": "models/shap_background.npy"
+  },
+  "primary_model": {
+    "name": "MLP Tuned Tanpa SMOTE + Focal Loss (NB 03)",
+    "config": {
+      "epochs": 100,
+      "learning_rate": 0.001,
+      "hidden_layers": 3,
+      "neurons": 64,
+      "activation": "sigmoid",
+      "dropout": 0.3,
+      "batch_size": 512
+    },
+    "loss": {
+      "type": "binary_focal_crossentropy",
+      "apply_class_balancing": true,
+      "alpha": 0.75,
+      "gamma": 2.0
+    },
+    "optimizer": "AdamW (weight_decay=1e-4)",
+    "n_params": 14209,
+    "train_duration_sec": 30.3,
+    "epoch_stopped": 14,
+    "best_epoch_internal_val": 8,
+    "best_val_auc_internal": 0.8964
+  },
+  "comparison_model": {
+    "name": "Random Forest Tanpa SMOTE (NB 02)",
+    "config": {
+      "n_estimators": 100,
+      "max_depth": 15,
+      "min_samples_leaf": 5,
+      "class_weight": "balanced",
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "train_duration_sec": 9.4,
+    "threshold_optimal_f1": 0.7
+  },
+  "shap_info": {
+    "shap_method_mlp": "GradientExplainer (bg=200, eval=1000)",
+    "n_background_mlp": 200,
+    "n_eval_mlp": 1000,
+    "shap_method_rf": "TreeExplainer (eval=1000)",
+    "n_background_streamlit": 100
+  },
+  "features": {
+    "drop_state": true,
+    "n_encoded_features": 78,
+    "raw_num_cols": [
+      "PhysicalHealthDays",
+      "MentalHealthDays",
+      "SleepHours",
+      "HeightInMeters",
+      "WeightInKilograms",
+      "BMI"
+    ],
+    "raw_cat_cols": [
+      "Sex",
+      "GeneralHealth",
+      "LastCheckupTime",
+      "PhysicalActivities",
+      "RemovedTeeth",
+      "HadAngina",
+      "HadStroke",
+      "HadAsthma",
+      "HadSkinCancer",
+      "HadCOPD",
+      "HadDepressiveDisorder",
+      "HadKidneyDisease",
+      "HadArthritis",
+      "HadDiabetes",
+      "DeafOrHardOfHearing",
+      "BlindOrVisionDifficulty",
+      "DifficultyConcentrating",
+      "DifficultyWalking",
+      "DifficultyDressingBathing",
+      "DifficultyErrands",
+      "SmokerStatus",
+      "ECigaretteUsage",
+      "ChestScan",
+      "RaceEthnicityCategory",
+      "AgeCategory",
+      "AlcoholDrinkers",
+      "HIVTesting",
+      "FluVaxLast12",
+      "PneumoVaxEver",
+      "TetanusLast10Tdap",
+      "HighRiskLastYear",
+      "CovidPos"
+    ],
+    "encoded_feature_names": [
+      "PhysicalHealthDays",
+      "MentalHealthDays",
+      "SleepHours",
+      "HeightInMeters",
+      "WeightInKilograms",
+      "BMI",
+      "Sex_Male",
+      "GeneralHealth_Excellent",
+      "GeneralHealth_Fair",
+      "GeneralHealth_Good",
+      "GeneralHealth_Poor",
+      "GeneralHealth_Very good",
+      "LastCheckupTime_5 or more years ago",
+      "LastCheckupTime_Within past 2 years (1 year but less than 2 years ago)",
+      "LastCheckupTime_Within past 5 years (2 years but less than 5 years ago)",
+      "LastCheckupTime_Within past year (anytime less than 12 months ago)",
+      "PhysicalActivities_Yes",
+      "RemovedTeeth_1 to 5",
+      "RemovedTeeth_6 or more, but not all",
+      "RemovedTeeth_All",
+      "RemovedTeeth_None of them",
+      "HadAngina_Yes",
+      "HadStroke_Yes",
+      "HadAsthma_Yes",
+      "HadSkinCancer_Yes",
+      "HadCOPD_Yes",
+      "HadDepressiveDisorder_Yes",
+      "HadKidneyDisease_Yes",
+      "HadArthritis_Yes",
+      "HadDiabetes_No",
+      "HadDiabetes_No, pre-diabetes or borderline diabetes",
+      "HadDiabetes_Yes",
+      "HadDiabetes_Yes, but only during pregnancy (female)",
+      "DeafOrHardOfHearing_Yes",
+      "BlindOrVisionDifficulty_Yes",
+      "DifficultyConcentrating_Yes",
+      "DifficultyWalking_Yes",
+      "DifficultyDressingBathing_Yes",
+      "DifficultyErrands_Yes",
+      "SmokerStatus_Current smoker - now smokes every day",
+      "SmokerStatus_Current smoker - now smokes some days",
+      "SmokerStatus_Former smoker",
+      "SmokerStatus_Never smoked",
+      "ECigaretteUsage_Never used e-cigarettes in my entire life",
+      "ECigaretteUsage_Not at all (right now)",
+      "ECigaretteUsage_Use them every day",
+      "ECigaretteUsage_Use them some days",
+      "ChestScan_Yes",
+      "RaceEthnicityCategory_Black only, Non-Hispanic",
+      "RaceEthnicityCategory_Hispanic",
+      "RaceEthnicityCategory_Multiracial, Non-Hispanic",
+      "RaceEthnicityCategory_Other race only, Non-Hispanic",
+      "RaceEthnicityCategory_White only, Non-Hispanic",
+      "AgeCategory_Age 18 to 24",
+      "AgeCategory_Age 25 to 29",
+      "AgeCategory_Age 30 to 34",
+      "AgeCategory_Age 35 to 39",
+      "AgeCategory_Age 40 to 44",
+      "AgeCategory_Age 45 to 49",
+      "AgeCategory_Age 50 to 54",
+      "AgeCategory_Age 55 to 59",
+      "AgeCategory_Age 60 to 64",
+      "AgeCategory_Age 65 to 69",
+      "AgeCategory_Age 70 to 74",
+      "AgeCategory_Age 75 to 79",
+      "AgeCategory_Age 80 or older",
+      "AlcoholDrinkers_Yes",
+      "HIVTesting_Yes",
+      "FluVaxLast12_Yes",
+      "PneumoVaxEver_Yes",
+      "TetanusLast10Tdap_No, did not receive any tetanus shot in the past 10 years",
+      "TetanusLast10Tdap_Yes, received Tdap",
+      "TetanusLast10Tdap_Yes, received tetanus shot but not sure what type",
+      "TetanusLast10Tdap_Yes, received tetanus shot, but not Tdap",
+      "HighRiskLastYear_Yes",
+      "CovidPos_No",
+      "CovidPos_Tested positive using home test without a health professional",
+      "CovidPos_Yes"
+    ]
+  },
+  "risk_categories_oof": {
+    "threshold_sedang": 0.37,
+    "threshold_tinggi": 0.49,
+    "rules": {
+      "Risiko Rendah": "prob < 0.37",
+      "Risiko Sedang": "0.37 <= prob < 0.49",
+      "Risiko Tinggi": "prob >= 0.49"
+    }
+  },
+  "test_evaluation_summary": [
+    {
+      "Model_Skenario": "MLP Tuned \u2014 Default (t = 0.50)",
+      "Threshold": 0.5,
+      "Accuracy": 0.9383,
+      "Precision": 0.4452,
+      "Recall": 0.5244,
+      "F1-Score": 0.4815,
+      "AUC-ROC": 0.8893,
+      "PR-AUC": 0.4046,
+      "Brier_Score": 0.0865
+    },
+    {
+      "Model_Skenario": "MLP Tuned \u2014 Optimal F1 (t = 0.49)",
+      "Threshold": 0.49,
+      "Accuracy": 0.9365,
+      "Precision": 0.4341,
+      "Recall": 0.5344,
+      "F1-Score": 0.4791,
+      "AUC-ROC": 0.8893,
+      "PR-AUC": 0.4046,
+      "Brier_Score": 0.0865
+    },
+    {
+      "Model_Skenario": "MLP Tuned \u2014 Skrining Medis (t = 0.37)",
+      "Threshold": 0.37,
+      "Accuracy": 0.8424,
+      "Precision": 0.2234,
+      "Recall": 0.7611,
+      "F1-Score": 0.3454,
+      "AUC-ROC": 0.8893,
+      "PR-AUC": 0.4046,
+      "Brier_Score": 0.0865
+    },
+    {
+      "Model_Skenario": "Random Forest \u2014 Default (t = 0.50)",
+      "Threshold": 0.5,
+      "Accuracy": 0.8693,
+      "Precision": 0.2531,
+      "Recall": 0.7146,
+      "F1-Score": 0.3738,
+      "AUC-ROC": 0.8874,
+      "PR-AUC": 0.4098,
+      "Brier_Score": 0.108
+    },
+    {
+      "Model_Skenario": "Random Forest \u2014 Optimal F1 (t = 0.70)",
+      "Threshold": 0.7,
+      "Accuracy": 0.9384,
+      "Precision": 0.445,
+      "Recall": 0.5151,
+      "F1-Score": 0.4775,
+      "AUC-ROC": 0.8874,
+      "PR-AUC": 0.4098,
+      "Brier_Score": 0.108
+    }
+  ],
+  "top10_shap_features_mlp": [
+    {
+      "rank": 1,
+      "feature": "Sex_Male",
+      "mean_abs_shap": 0.025461
+    },
+    {
+      "rank": 2,
+      "feature": "ChestScan_Yes",
+      "mean_abs_shap": 0.024992
+    },
+    {
+      "rank": 3,
+      "feature": "HadAngina_Yes",
+      "mean_abs_shap": 0.02181
+    },
+    {
+      "rank": 4,
+      "feature": "GeneralHealth_Excellent",
+      "mean_abs_shap": 0.010245
+    },
+    {
+      "rank": 5,
+      "feature": "RemovedTeeth_None of them",
+      "mean_abs_shap": 0.009875
+    },
+    {
+      "rank": 6,
+      "feature": "GeneralHealth_Very good",
+      "mean_abs_shap": 0.009826
+    },
+    {
+      "rank": 7,
+      "feature": "AgeCategory_Age 80 or older",
+      "mean_abs_shap": 0.009504
+    },
+    {
+      "rank": 8,
+      "feature": "AgeCategory_Age 18 to 24",
+      "mean_abs_shap": 0.008345
+    },
+    {
+      "rank": 9,
+      "feature": "SmokerStatus_Never smoked",
+      "mean_abs_shap": 0.008078
+    },
+    {
+      "rank": 10,
+      "feature": "HadStroke_Yes",
+      "mean_abs_shap": 0.007781
+    }
+  ]
+}

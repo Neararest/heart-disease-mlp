@@ -1,3 +1,82 @@
+# --- Python & Bytecode ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Virtual Environments ---
+.venv/
+venv/
+env/
+ENV/
+venv.bak/
+
+# --- Linter, Formatter, & Test Cache ---
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter Notebook ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# --- OS & Editor ---
 .DS_Store
-**/.DS_Store
-prd.md
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Dataset Besar (Jaga Struktur Folder via .gitkeep & metadata.json) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*.parquet
+data/processed/*.csv
+data/processed/*.pkl
+data/processed/*.npy
+!data/processed/.gitkeep
+!data/processed/metadata.json
+
+# --- Model Berat Non-Deployment (Pertahankan Artefak Wajib MLP + SHAP) ---
+models/random_forest.joblib
+models/*_rf*.joblib
+models/*.h5
+!models/.gitkeep
+!models/best_mlp.keras
+!models/preprocessor.joblib
+!models/shap_background.npy
+!models/deployment_metadata.json
+!models/best_mlp_config*.json
+
+# --- Log & File Sementara ---
+*.log
+*.tmp
