@@ -71,6 +71,20 @@ def navigasi_ke(nama_halaman: str) -> None:
     st.session_state["main_nav_tabs"] = nama_halaman
 
 
+def terapkan_preset_formulir(preset: dict[str, Any]) -> None:
+    """Menerapkan profil preset atau default ke seluruh widget formulir skrining."""
+    st.session_state["data_formulir"] = dict(preset)
+    for kunci, nilai in preset.items():
+        st.session_state[f"input_{kunci}"] = nilai
+    st.session_state["hasil_skrining"] = None
+
+
+def bersihkan_riwayat_skrining() -> None:
+    """Menghapus catatan riwayat skrining pada sesi browser aktif."""
+    st.session_state["riwayat_skrining"] = []
+    st.session_state["hasil_skrining"] = None
+
+
 def kumpulkan_input_pengguna() -> dict[str, Any]:
     """Mengambil seluruh nilai input aktif formulir secara sinkron."""
     data_tersimpan = st.session_state["data_formulir"]

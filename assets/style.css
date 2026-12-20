@@ -378,20 +378,84 @@ header[data-testid="stHeader"] {
 .stButton > button[kind="primary"] p,
 [data-testid="stFormSubmitButton"] > button p { color: #FFFFFF !important; font-weight: 600 !important; }
 
+.stButton > button[kind="secondary"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: var(--r-md) !important;
+    color: var(--ink) !important;
+    font-weight: 500 !important;
+    min-height: 40px !important;
+    padding: 6px 14px !important;
+}
+
+.stButton > button[kind="secondary"]:hover {
+    background: var(--bg-stone) !important;
+    border-color: var(--ink-muted) !important;
+}
+
 [data-testid="stForm"] { border: none !important; padding: 0 !important; }
 
+/* BaseWeb controls: single outer focus ring, zero inner input outline artifact */
 div[data-baseweb="select"] > div,
-div[data-baseweb="input"] > div {
+div[data-baseweb="input"] {
     border-radius: var(--r-md) !important;
-    border-color: var(--border-strong) !important;
+    border: 1px solid var(--border-strong) !important;
     background: var(--bg-surface) !important;
     font-size: 14px !important;
+    box-shadow: none !important;
 }
 
 div[data-baseweb="select"] > div:focus-within,
-div[data-baseweb="input"] > div:focus-within {
+div[data-baseweb="input"]:focus-within {
     border-color: var(--accent) !important;
     box-shadow: 0 0 0 2px rgba(140, 29, 64, 0.14) !important;
+}
+
+div[data-baseweb="base-input"],
+div[data-baseweb="select"] input,
+div[data-baseweb="select"] input:focus,
+div[data-baseweb="select"] input:focus-visible,
+div[data-baseweb="input"] input,
+div[data-baseweb="input"] input:focus,
+div[data-baseweb="input"] input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+div[data-baseweb="popover"] ul[role="listbox"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: var(--r-md) !important;
+    padding: 4px !important;
+}
+
+div[data-baseweb="popover"] li[role="option"] {
+    border-radius: var(--r-sm) !important;
+    color: var(--ink) !important;
+    font-size: 14px !important;
+}
+
+div[data-baseweb="popover"] li[role="option"]:hover,
+div[data-baseweb="popover"] li[aria-selected="true"] {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+}
+
+/* Login shell and desktop sticky result column */
+.cs-login-spacer { height: clamp(1.2rem, 7vh, 4.5rem); }
+.cs-login-aside { max-width: 54ch; }
+
+@media (min-width: 1024px) {
+    [data-testid="stHorizontalBlock"]:has(.st-key-sticky_result_col) {
+        align-items: flex-start !important;
+    }
+    [data-testid="stColumn"]:has(.st-key-sticky_result_col) {
+        position: sticky !important;
+        top: 7.4rem !important;
+        align-self: flex-start !important;
+    }
 }
 
 [data-testid="stExpander"] {

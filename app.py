@@ -6,6 +6,7 @@ from typing import Any
 
 import streamlit as st
 
+from src.auth import wajib_login
 from src.layout import render_brand_header, render_top_nav, terapkan_design_system
 from src.predictor import (
     muat_bundel_model,
@@ -31,6 +32,9 @@ def main() -> None:
     )
     terapkan_design_system()
     inisialisasi_state()
+
+    if not wajib_login():
+        return
 
     metadata = muat_metadata_deployment()
     df_eval = muat_csv_evaluasi("final_test_evaluation.csv")

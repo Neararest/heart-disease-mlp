@@ -17,7 +17,7 @@ from src.charts import (
 )
 from src.layout import ambil_metrik_skrining_medis
 from src.predictor import muat_csv_evaluasi
-from src.state import navigasi_ke
+from src.state import bersihkan_riwayat_skrining, navigasi_ke
 
 
 def render_halaman_dashboard(
@@ -57,6 +57,13 @@ def render_halaman_dashboard(
                 st.warning("Data peringkat SHAP global belum ditemukan.")
 
         st.markdown(buat_html_riwayat_skrining(riwayat), unsafe_allow_html=True)
+        if riwayat:
+            st.button(
+                "Bersihkan Riwayat Sesi",
+                key="btn_bersihkan_riwayat",
+                type="secondary",
+                on_click=bersihkan_riwayat_skrining,
+            )
 
     with col_kanan:
         with st.container(border=True):

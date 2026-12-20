@@ -19,8 +19,12 @@ from src.form_schema import (
     FITUR_MEDIS_TAMBAHAN,
     FITUR_MEDIS_UTAMA,
     LABEL_FITUR_ID,
+    NILAI_DEFAULT,
     OPSI_DIABETES_HAMIL,
     OPSI_KATEGORIKAL,
+    PRESET_RISIKO_RENDAH,
+    PRESET_RISIKO_SEDANG,
+    PRESET_RISIKO_TINGGI,
     ambil_label_opsi,
     hitung_bmi,
     ringkas_profil_pasien,
@@ -30,6 +34,7 @@ from src.state import (
     kumpulkan_input_pengguna,
     simpan_ke_riwayat,
     sinkronkan_widget_formulir,
+    terapkan_preset_formulir,
 )
 
 
@@ -68,6 +73,48 @@ def render_halaman_skrining(
     col_form, col_hasil = st.columns([1.3, 1], gap="medium")
 
     with col_form:
+        st.markdown(
+            '<div class="cs-sub" style="margin:0 0 8px 0;">Contoh profil uji cepat atau atur ulang formulir:</div>',
+            unsafe_allow_html=True,
+        )
+        p1, p2, p3, p4 = st.columns(4, gap="small")
+        with p1:
+            st.button(
+                "Profil Rendah",
+                key="preset_rendah",
+                type="secondary",
+                width="stretch",
+                on_click=terapkan_preset_formulir,
+                args=(PRESET_RISIKO_RENDAH,),
+            )
+        with p2:
+            st.button(
+                "Profil Sedang",
+                key="preset_sedang",
+                type="secondary",
+                width="stretch",
+                on_click=terapkan_preset_formulir,
+                args=(PRESET_RISIKO_SEDANG,),
+            )
+        with p3:
+            st.button(
+                "Profil Tinggi",
+                key="preset_tinggi",
+                type="secondary",
+                width="stretch",
+                on_click=terapkan_preset_formulir,
+                args=(PRESET_RISIKO_TINGGI,),
+            )
+        with p4:
+            st.button(
+                "Reset",
+                key="preset_reset",
+                type="secondary",
+                width="stretch",
+                on_click=terapkan_preset_formulir,
+                args=(NILAI_DEFAULT,),
+            )
+
         with st.form("form_skrining_pasien", border=False):
             with st.container(border=True):
                 st.markdown(
@@ -199,98 +246,100 @@ def render_halaman_skrining(
             simpan_ke_riwayat(hasil_baru, profil_ringkas)
 
     with col_hasil:
-        if tampilkan_info_diabetes:
-            st.info(
-                "Opsi diabetes kehamilan otomatis disesuaikan ke 'Tidak' untuk profil Laki-laki."
-            )
+        with st.container(key="sticky_result_col"):
+            if tampilkan_info_diabetes:
+                st.info(
+                    "Opsi diabetes kehamilan otomatis disesuaikan ke 'Tidak' untuk profil Laki-laki."
+                )
 
-        if error_model is not None:
-            st.error(
-                f"Model belum dapat dimuat: {error_model.rstrip('.')}. "
-                "Pastikan artefak di folder `models/` lengkap."
-            )
-            return
+            if error_model is not None:
+                st.error(
+                    f"Model belum dapat dimuat: {error_model.rstrip('.')}. "
+                    "Pastikan artefak di folder `models/` lengkap."
+                )
+                return
 
-        hasil = st.session_state.get("hasil_skrining")
-        if hasil is None:
-            risiko_cfg = (metadata or {}).get("risk_categories_oof", {})
-            thr_s = float(risiko_cfg.get("threshold_sedang", 0.37))
-            thr_t = float(risiko_cfg.get("threshold_tinggi", 0.49))
+            hasil = st.session_state.get("hasil_skrining")
+            if hasil is None:
+                risiko_cfg = (metadata or {}).get("risk_categories_oof", {})
+                thr_s = float(risiko_cfg.get("threshold_sedang", 0.37))
+                thr_t = float(risiko_cfg.get("threshold_tinggi", 0.49))
+                st.markdown(
+                    rapikan_html(
+                        f"""
+                        <div class="cs-surface">
+                          <div class="cs-sec-head">
+                            <div class="cs-title">Laporan Risiko Pasien</div>
+                            <div class="cs-sub">
+                              Pilih salah satu contoh profil uji atau lengkapi formulir di sisi kiri,
+                              lalu tekan <strong style="color:#181615;">Hitung Skor Risiko</strong>
+                              untuk melihat indeks risiko dan kontributor SHAP lokal.
+                            </div>
+                          </div>
+                          <div class="cs-panel-muted">
+                            <div style="font-weight:600; color:#181615; margin-bottom:6px;">
+                              Acuan Tiga Zona Ambang OOF
+                            </div>
+                            <div class="cs-ledger-row" style="padding:6px 0;">
+                              <span>Risiko Rendah</span>
+                              <span class="num-val" style="font-weight:600; color:#1B4D3E;">&lt; {thr_s:.2f}</span>
+                            </div>
+                            <div class="cs-ledger-row" style="padding:6px 0;">
+                              <span>Risiko Sedang &middot; Skrining Medis</span>
+                              <span class="num-val" style="font-weight:600; color:#8A4B08;">{thr_s:.2f} hingga &lt;{thr_t:.2f}</span>
+                            </div>
+                            <div class="cs-ledger-row" style="padding:6px 0;">
+                              <span>Risiko Tinggi &middot; Optimal F1</span>
+                              <span class="num-val" style="font-weight:600; color:#8C1D2C;">&gt;= {thr_t:.2f}</span>
+                            </div>
+                          </div>
+                        </div>
+                        """
+                    ),
+                    unsafe_allow_html=True,
+                )
+                return
+
+            chip_bersih = str(hasil.get("profil_chip", "")).replace(" (", " \u00b7 ").replace(")", "")
             st.markdown(
-                rapikan_html(
-                    f"""
-                    <div class="cs-surface">
-                      <div class="cs-sec-head">
-                        <div class="cs-title">Laporan Risiko Pasien</div>
-                        <div class="cs-sub">
-                          Lengkapi formulir di sisi kiri lalu tekan
-                          <strong style="color:#181615;">Hitung Skor Risiko</strong> untuk melihat
-                          indeks risiko MLP Tuned beserta sepuluh kontributor SHAP lokal.
-                        </div>
-                      </div>
-                      <div class="cs-panel-muted">
-                        <div style="font-weight:600; color:#181615; margin-bottom:6px;">
-                          Acuan Tiga Zona Ambang OOF
-                        </div>
-                        <div class="cs-ledger-row" style="padding:6px 0;">
-                          <span>Risiko Rendah</span>
-                          <span class="num-val" style="font-weight:600; color:#1B4D3E;">&lt; {thr_s:.2f}</span>
-                        </div>
-                        <div class="cs-ledger-row" style="padding:6px 0;">
-                          <span>Risiko Sedang &middot; Skrining Medis</span>
-                          <span class="num-val" style="font-weight:600; color:#8A4B08;">{thr_s:.2f} hingga &lt;{thr_t:.2f}</span>
-                        </div>
-                        <div class="cs-ledger-row" style="padding:6px 0;">
-                          <span>Risiko Tinggi &middot; Optimal F1</span>
-                          <span class="num-val" style="font-weight:600; color:#8C1D2C;">&gt;= {thr_t:.2f}</span>
-                        </div>
-                      </div>
-                    </div>
-                    """
+                buat_html_kartu_skor_risiko(
+                    hasil["skor_risiko"],
+                    hasil["zona_risiko"],
+                    profil_chip=chip_bersih,
                 ),
                 unsafe_allow_html=True,
             )
-            return
 
-        st.markdown(
-            buat_html_kartu_skor_risiko(
-                hasil["skor_risiko"],
-                hasil["zona_risiko"],
-                profil_chip=str(hasil.get("profil_chip", "")),
-            ),
-            unsafe_allow_html=True,
-        )
+            with st.container(border=True):
+                st.markdown(
+                    rapikan_html(
+                        """
+                        <div class="cs-sec-head" style="margin-bottom:8px;">
+                          <div class="cs-title" style="font-size:16.5px;">Sepuluh Kontributor SHAP Lokal</div>
+                          <div class="cs-sub">Agregasi nilai SHAP dari 78 fitur encoded ke 38 indikator asli</div>
+                        </div>
+                        """
+                    ),
+                    unsafe_allow_html=True,
+                )
+                if hasil["peringatan_shap"]:
+                    st.warning(hasil["peringatan_shap"])
 
-        with st.container(border=True):
+                shap_png_bytes = hasil.get("shap_png_bytes")
+                if shap_png_bytes:
+                    st.image(shap_png_bytes, width="stretch")
+                else:
+                    df_shap_top = hasil.get("df_shap_top")
+                    if df_shap_top is not None and len(df_shap_top) > 0:
+                        fig_shap = buat_grafik_shap_lokal(df_shap_top)
+                        st.pyplot(fig_shap)
+                        plt.close(fig_shap)
+
             st.markdown(
-                rapikan_html(
-                    """
-                    <div class="cs-sec-head" style="margin-bottom:8px;">
-                      <div class="cs-title" style="font-size:16.5px;">Sepuluh Kontributor SHAP Lokal</div>
-                      <div class="cs-sub">Agregasi nilai SHAP dari 78 fitur encoded ke 38 indikator asli</div>
-                    </div>
-                    """
+                buat_html_ringkasan_faktor_shap(
+                    pendorong=hasil.get("faktor_pendorong", []),
+                    protektif=hasil.get("faktor_protektif", []),
+                    durasi_ms=float(hasil["durasi_ms"]),
                 ),
                 unsafe_allow_html=True,
             )
-            if hasil["peringatan_shap"]:
-                st.warning(hasil["peringatan_shap"])
-
-            shap_png_bytes = hasil.get("shap_png_bytes")
-            if shap_png_bytes:
-                st.image(shap_png_bytes, width="stretch")
-            else:
-                df_shap_top = hasil.get("df_shap_top")
-                if df_shap_top is not None and len(df_shap_top) > 0:
-                    fig_shap = buat_grafik_shap_lokal(df_shap_top)
-                    st.pyplot(fig_shap)
-                    plt.close(fig_shap)
-
-        st.markdown(
-            buat_html_ringkasan_faktor_shap(
-                pendorong=hasil.get("faktor_pendorong", []),
-                protektif=hasil.get("faktor_protektif", []),
-                durasi_ms=float(hasil["durasi_ms"]),
-            ),
-            unsafe_allow_html=True,
-        )

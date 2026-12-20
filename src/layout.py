@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from src.auth import logout_pengguna
 from src.charts import rapikan_html
 
 STYLE_CSS_PATH = Path(__file__).resolve().parent.parent / "assets" / "style.css"
@@ -126,37 +127,43 @@ def render_brand_header(
     metadata: dict[str, Any] | None,
     error_model: str | None,
 ) -> None:
-    """Merender masthead editorial bersih tanpa badge dekoratif."""
+    """Merender masthead editorial bersih dengan akun penguji aktif dan tombol keluar."""
     del metadata
+    email_aktif = str(st.session_state.get("auth_email", "")).strip()
     if error_model is None:
-        status_html = (
-            '<div class="cs-masthead-meta">'
-            "Model aktif: <strong>MLP Tuned</strong> &middot; 49,203 observasi uji"
-            "</div>"
-        )
+        info_model = "Model aktif: <strong>MLP Tuned</strong> &middot; 49,203 observasi uji"
     else:
-        status_html = (
-            '<div class="cs-masthead-meta cs-masthead-meta--warn">'
-            "Artefak model perlu diperiksa"
-            "</div>"
-        )
+        info_model = '<span class="cs-masthead-meta--warn">Artefak model perlu diperiksa</span>'
 
-    st.markdown(
-        rapikan_html(
-            f"""
-            <div class="cs-masthead">
-              <div>
-                <h1 class="cs-brand-title">CardiovascularScreen</h1>
-                <p class="cs-brand-sub">
-                  Skrining risiko penyakit jantung berbasis MLP dan SHAP pada survei CDC BRFSS 2022
-                </p>
-              </div>
-              {status_html}
-            </div>
-            """
-        ),
-        unsafe_allow_html=True,
-    )
+    info_akun = f" &middot; {html.escape(email_aktif)}" if email_aktif else ""
+    col_brand, col_logout = st.columns([5.2, 1], gap="small", vertical_alignment="bottom")
+    with col_brand:
+        st.markdown(
+            rapikan_html(
+                f"""
+                <div class="cs-masthead" style="padding-bottom:6px;">
+                  <div>
+                    <h1 class="cs-brand-title">CardiovascularScreen</h1>
+                    <p class="cs-brand-sub">
+                      Skrining risiko penyakit jantung berbasis MLP dan SHAP pada survei CDC BRFSS 2022
+                    </p>
+                    <div class="cs-masthead-meta" style="margin-top:4px; white-space:normal;">
+                      {info_model}{info_akun}
+                    </div>
+                  </div>
+                </div>
+                """
+            ),
+            unsafe_allow_html=True,
+        )
+    with col_logout:
+        st.button(
+            "Keluar",
+            key="btn_logout",
+            type="secondary",
+            width="stretch",
+            on_click=logout_pengguna,
+        )
 
 
 def render_top_nav() -> str:
