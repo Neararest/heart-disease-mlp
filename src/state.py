@@ -16,8 +16,6 @@ def inisialisasi_state() -> None:
     """Menyiapkan nilai awal navigasi, riwayat sesi, dan state permanen formulir."""
     if "halaman_aktif" not in st.session_state:
         st.session_state["halaman_aktif"] = HALAMAN_DEFAULT
-    if "main_nav_tabs" not in st.session_state:
-        st.session_state["main_nav_tabs"] = st.session_state["halaman_aktif"]
     if "riwayat_skrining" not in st.session_state:
         st.session_state["riwayat_skrining"] = []
     if "hasil_skrining" not in st.session_state:

@@ -8,7 +8,6 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (
-    buat_editorial_metric_strip,
     buat_html_ringkasan_kalibrasi,
     buat_tabel_html_publikasi,
     rapikan_html,
@@ -27,33 +26,19 @@ def render_halaman_evaluasi(
 ) -> None:
     """Merender halaman Evaluasi Model pada 49,203 observasi uji hold-out."""
     metrik = ambil_metrik_skrining_medis(df_eval, metadata)
-    selisih_auc = metrik["auc_opt"] - metrik["auc_rf"]
-
-    st.markdown(
-        buat_editorial_metric_strip(
-            [
-                ("AUC-ROC MLP Tuned", f"{metrik['auc']:.4f}", f"Selisih {selisih_auc:+.4f} vs Random Forest"),
-                ("PR-AUC Kelas Minoritas", f"{metrik['pr_auc']:.4f}", "Prevalensi positif uji 5.46%"),
-                ("Brier Score Kalibrasi", f"{metrik['brier']:.4f}", f"Random Forest di angka {metrik['brier_rf']:.4f}"),
-                (
-                    "Recall Ambang 0.37",
-                    f"{metrik['recall'] * 100:.2f}%",
-                    f"{metrik['tp']:,} dari {metrik['tp'] + metrik['fn']:,} kasus terdeteksi",
-                ),
-            ]
-        ),
-        unsafe_allow_html=True,
-    )
 
     with st.container(border=True):
         st.markdown(
             rapikan_html(
-                """
-                <div class="cs-sec-head">
-                  <div class="cs-title">Perbandingan Evaluasi pada Data Uji Hold-out</div>
-                  <div class="cs-sub">
-                    Ambang batas diambil dari 5-Fold OOF CV data latih; baris yang disorot menandai mode Skrining Medis ambang 0.37
+                f"""
+                <div class="cs-panel-head">
+                  <div>
+                    <div class="cs-title">Perbandingan Evaluasi pada Data Uji Hold-out</div>
+                    <div class="cs-sub">
+                      Ambang dari 5-Fold OOF CV data latih; baris sorotan adalah mode Skrining Medis ambang 0.37
+                    </div>
                   </div>
+                  <span class="cs-chip">PR-AUC {metrik['pr_auc']:.4f}</span>
                 </div>
                 """
             ),
@@ -86,9 +71,10 @@ def render_halaman_evaluasi(
 
     g1, g2 = st.columns(2, gap="medium")
     with g1:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown(
-                '<div class="cs-title" style="margin-bottom:10px;">Learning Curve MLP Tuned</div>',
+                '<div class="cs-panel-head"><div class="cs-title">Learning Curve MLP Tuned</div>'
+                '<span class="cs-chip">Focal Loss</span></div>',
                 unsafe_allow_html=True,
             )
             tampilkan_gambar_aman(
@@ -96,9 +82,10 @@ def render_halaman_evaluasi(
                 "Kurva Focal Loss dan AUC-ROC pada pembagian internal 90:10 dengan EarlyStopping.",
             )
     with g2:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown(
-                '<div class="cs-title" style="margin-bottom:10px;">Kurva ROC dan Precision-Recall</div>',
+                '<div class="cs-panel-head"><div class="cs-title">Kurva ROC dan Precision-Recall</div>'
+                '<span class="cs-chip">MLP vs RF</span></div>',
                 unsafe_allow_html=True,
             )
             tampilkan_gambar_aman(
@@ -110,11 +97,14 @@ def render_halaman_evaluasi(
         st.markdown(
             rapikan_html(
                 """
-                <div class="cs-sec-head">
-                  <div class="cs-title">Confusion Matrix pada Tiga Titik Operasi</div>
-                  <div class="cs-sub">
-                    Perbandingan TN, FP, FN, dan TP pada 49,203 data uji untuk ambang Optimal F1 0.49, Skrining Medis 0.37, dan Random Forest 0.70
+                <div class="cs-panel-head">
+                  <div>
+                    <div class="cs-title">Confusion Matrix pada Tiga Titik Operasi</div>
+                    <div class="cs-sub">
+                      TN, FP, FN, dan TP pada 49,203 data uji untuk ambang 0.49, 0.37, dan 0.70
+                    </div>
                   </div>
+                  <span class="cs-chip">49,203 data uji</span>
                 </div>
                 """
             ),
@@ -127,15 +117,16 @@ def render_halaman_evaluasi(
 
     g3_kiri, g3_kanan = st.columns([0.95, 1.05], gap="medium")
     with g3_kiri:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown(
                 rapikan_html(
                     """
-                    <div class="cs-sec-head">
-                      <div class="cs-title">Kurva Kalibrasi Probabilitas</div>
-                      <div class="cs-sub">
-                        Perbandingan kesesuaian probabilitas MLP Tuned dan Random Forest pada data uji
+                    <div class="cs-panel-head">
+                      <div>
+                        <div class="cs-title">Kurva Kalibrasi Probabilitas</div>
+                        <div class="cs-sub">Kesesuaian probabilitas prediksi MLP Tuned dan Random Forest</div>
                       </div>
+                      <span class="cs-chip">Reliability</span>
                     </div>
                     """
                 ),
@@ -146,7 +137,7 @@ def render_halaman_evaluasi(
                 "Kesesuaian probabilitas prediksi terhadap fraksi positif aktual.",
             )
     with g3_kanan:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown(
                 buat_html_ringkasan_kalibrasi(
                     metrik_kalibrasi=CM_EVALUASI_3_TITIK,

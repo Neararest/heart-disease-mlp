@@ -6,7 +6,7 @@ import html
 
 import streamlit as st
 
-from src.charts import WARNA_AKSEN, WARNA_PROTEKTIF, WARNA_TAUPE, buat_html_shap_bars, rapikan_html
+from src.charts import WARNA_AKSEN, WARNA_PROTEKTIF, WARNA_SLATE, buat_html_shap_bars, rapikan_html
 from src.layout import tampilkan_gambar_aman
 from src.predictor import FIGURES_DIR, muat_csv_evaluasi
 
@@ -19,7 +19,7 @@ def _kartu_panduan_shap(
     legenda: list[tuple[str, str]],
 ) -> str:
     items_html = "".join(
-        f'<li style="margin-bottom:6px;"><strong style="color:#181615;">{html.escape(k)}:</strong> '
+        f'<li style="margin-bottom:6px;"><strong style="color:#0F172A;">{html.escape(k)}:</strong> '
         f"{html.escape(v)}</li>"
         for k, v in temuan
     )
@@ -32,21 +32,21 @@ def _kartu_panduan_shap(
     return rapikan_html(
         f"""
         <div class="cs-panel-muted" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="cs-title" style="font-size:16px;">{html.escape(judul)}</div>
+          <div class="cs-title">{html.escape(judul)}</div>
           <div>
-            <strong style="color:#181615; display:block; margin-bottom:2px;">Cara Membaca Plot</strong>
+            <strong style="color:#0F172A; display:block; margin-bottom:2px;">Cara Membaca Plot</strong>
             {html.escape(cara_baca)}
           </div>
           <div>
-            <strong style="color:#181615; display:block; margin-bottom:4px;">Tiga Temuan Terkuat</strong>
+            <strong style="color:#0F172A; display:block; margin-bottom:4px;">Tiga Temuan Terkuat</strong>
             <ul style="margin:0; padding-left:18px;">{items_html}</ul>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px 18px; padding:8px 12px;
-                      border-radius:6px; background:#FFFFFF; border:1px solid #DDD8CE; font-size:12.5px;">
+                      border-radius:6px; background:#FFFFFF; border:1px solid #CBD5E1; font-size:0.78rem;">
             {legenda_html}
           </div>
-          <div style="font-size:12.5px; border-top:1px solid #DDD8CE; padding-top:8px;">
-            <strong style="color:#181615;">Konteks Sampel:</strong> {html.escape(konteks)}
+          <div style="font-size:0.78rem; border-top:1px solid #CBD5E1; padding-top:8px;">
+            <strong style="color:#0F172A;">Konteks Sampel:</strong> {html.escape(konteks)}
           </div>
         </div>
         """
@@ -116,7 +116,7 @@ def render_halaman_shap() -> None:
                     unsafe_allow_html=True,
                 )
                 st.markdown(
-                    buat_html_shap_bars(df_imp_rf, jumlah=jumlah_baris, warna_batang=WARNA_TAUPE),
+                    buat_html_shap_bars(df_imp_rf, jumlah=jumlah_baris, warna_batang=WARNA_SLATE),
                     unsafe_allow_html=True,
                 )
     else:
@@ -231,12 +231,13 @@ def render_halaman_shap() -> None:
         rapikan_html(
             """
             <div class="cs-surface">
-              <div class="cs-sec-head">
+              <div class="cs-panel-head">
                 <div class="cs-title">Catatan Klinis dan Metodologis</div>
+                <span class="cs-chip">CDC BRFSS 2022</span>
               </div>
               <div class="cs-grid-3">
                 <div class="cs-panel-muted">
-                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                  <strong style="color:#0F172A; display:block; margin-bottom:4px;">
                     Konsistensi Prediktor Utama
                   </strong>
                   MLP Tuned dan Random Forest sama-sama menempatkan <code>HadAngina</code>,
@@ -245,7 +246,7 @@ def render_halaman_shap() -> None:
                   sebagai pendorong utama risiko serangan jantung.
                 </div>
                 <div class="cs-panel-muted">
-                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                  <strong style="color:#0F172A; display:block; margin-bottom:4px;">
                     Reverse Causality pada Alkohol
                   </strong>
                   Pada survei potong lintang CDC BRFSS 2022, <code>AlcoholDrinkers</code> tampak
@@ -254,7 +255,7 @@ def render_halaman_shap() -> None:
                   efek protektif medis.
                 </div>
                 <div class="cs-panel-muted">
-                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                  <strong style="color:#0F172A; display:block; margin-bottom:4px;">
                     Potensi Post-Event Bias
                   </strong>
                   Besarnya pengaruh <code>HadAngina</code> dan <code>ChestScan</code> sebagian

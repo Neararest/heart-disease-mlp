@@ -1,4 +1,4 @@
-"""Gerbang autentikasi terbatas berbasis etika medis (st.secrets / env fallback)."""
+"""Autentikasi login sederhana menggunakan st.secrets atau variabel lingkungan."""
 
 from __future__ import annotations
 
@@ -10,6 +10,13 @@ import streamlit as st
 
 from src.charts import rapikan_html
 from src.form_schema import NILAI_DEFAULT
+
+_SVG_LOGO = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    'stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true">'
+    '<polyline points="2 12 6 12 9 4 13 20 16 12 22 12"></polyline></svg>'
+)
 
 
 def muat_kredensial() -> dict[str, str]:
@@ -61,7 +68,7 @@ def verifikasi_login(
 
 
 def logout_pengguna() -> None:
-    """Mengakhiri sesi login dan menghapus data skrining lokal demi privasi."""
+    """Mengakhiri sesi login dan membersihkan data skrining sesi."""
     st.session_state["authenticated"] = False
     st.session_state["auth_email"] = ""
     st.session_state["hasil_skrining"] = None
@@ -73,49 +80,20 @@ def logout_pengguna() -> None:
 
 
 def render_halaman_login() -> None:
-    """Merender gerbang login Editorial Clinical 2 kolom di desktop dan 1 kolom di mobile."""
+    """Merender halaman login sederhana dan terpusat."""
     kredensial = muat_kredensial()
 
-    st.markdown('<div class="cs-login-spacer"></div>', unsafe_allow_html=True)
-    col_info, col_form = st.columns([1.15, 1], gap="large", vertical_alignment="center")
-
-    with col_info:
-        st.markdown(
-            rapikan_html(
-                """
-                <div class="cs-login-aside">
-                  <div class="cs-kicker">Akses Terbatas Uji Coba</div>
-                  <h1 class="cs-brand-title" style="font-size:clamp(28px, 2.8vw, 36px) !important;">
-                    CardiovascularScreen
-                  </h1>
-                  <p class="cs-hero-copy" style="margin-top:10px;">
-                    Purwarupa skrining risiko penyakit jantung berbasis Multilayer Perceptron
-                    dan SHAP pada data survei kesehatan CDC BRFSS 2022.
-                  </p>
-                  <div class="cs-panel-muted" style="margin-top:14px;">
-                    <strong style="color:#181615; display:block; margin-bottom:4px;">
-                      Pemberitahuan Etika Medis
-                    </strong>
-                    Akses aplikasi ini dibatasi khusus bagi penguji terundang untuk keperluan
-                    evaluasi akademik dan demonstrasi model. Hasil indeks risiko bukan merupakan
-                    diagnosis klinis dan tidak dimaksudkan untuk penggunaan mandiri oleh publik.
-                  </div>
-                </div>
-                """
-            ),
-            unsafe_allow_html=True,
-        )
-
-    with col_form:
+    _, col_mid, _ = st.columns([1, 1.05, 1])
+    with col_mid:
+        st.markdown('<div style="height:clamp(1.5rem, 9vh, 5rem);"></div>', unsafe_allow_html=True)
         with st.container(border=True):
             st.markdown(
                 rapikan_html(
-                    """
-                    <div class="cs-sec-head">
-                      <div class="cs-title">Masuk sebagai Penguji</div>
-                      <div class="cs-sub">
-                        Masukkan email dan kata sandi yang telah ditetapkan untuk membuka dashboard.
-                      </div>
+                    f"""
+                    <div class="cs-login-head">
+                      <div class="cs-logo-box" style="margin:0 auto 12px;">{_SVG_LOGO}</div>
+                      <div class="cs-title" style="font-size:1.22rem;">CardiovascularScreen</div>
+                      <div class="cs-sub" style="margin-top:4px;">Masuk untuk melanjutkan</div>
                     </div>
                     """
                 ),
@@ -123,10 +101,7 @@ def render_halaman_login() -> None:
             )
 
             if not kredensial:
-                st.warning(
-                    "Kredensial login belum dikonfigurasi. Tambahkan blok [auth] pada "
-                    ".streamlit/secrets.toml atau menu Secrets saat deploy."
-                )
+                st.warning("Kredensial belum diatur di `.streamlit/secrets.toml` atau Secrets.")
 
             with st.form("form_login_penguji", border=False):
                 email_in = st.text_input(
@@ -143,7 +118,7 @@ def render_halaman_login() -> None:
                     key="login_password_input",
                 )
                 dikirim = st.form_submit_button(
-                    "Masuk ke Dashboard",
+                    "Masuk",
                     type="primary",
                     width="stretch",
                 )
@@ -160,7 +135,7 @@ def render_halaman_login() -> None:
 
 
 def wajib_login() -> bool:
-    """Menjaga akses dashboard; mengembalikan True hanya jika sesi terautentikasi."""
+    """Mengembalikan True jika sesi terautentikasi, atau merender halaman login."""
     if st.session_state.get("authenticated", False):
         return True
     render_halaman_login()

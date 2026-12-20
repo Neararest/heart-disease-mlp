@@ -1,4 +1,4 @@
-"""Komponen visualisasi editorial CardiovascularScreen (Warm Linen + Deep Oxblood)."""
+"""Komponen visualisasi klinis CardiovascularScreen (Cool Slate + Cardiac Crimson + Mint)."""
 
 from __future__ import annotations
 
@@ -13,19 +13,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-WARNA_AKSEN = "#8C1D40"
-WARNA_PROTEKTIF = "#1E5649"
-WARNA_PENDORONG = "#8C1D40"
-WARNA_TAUPE = "#8C857B"
-WARNA_SUMBU_NOL = "#C9C2B4"
-WARNA_BORDER = "#DDD8CE"
-WARNA_TEKS = "#181615"
-WARNA_SEKUNDER = "#57524C"
+WARNA_AKSEN = "#9F1239"
+WARNA_PROTEKTIF = "#0F766E"
+WARNA_PENDORONG = "#9F1239"
+WARNA_SLATE = "#64748B"
+WARNA_SUMBU_NOL = "#CBD5E1"
+WARNA_BORDER = "#E2E8F0"
+WARNA_TEKS = "#0F172A"
+WARNA_SEKUNDER = "#475569"
 
 _WARNA_ZONA: dict[str, tuple[str, str, str]] = {
-    "rendah": ("#1B4D3E", "#ECF6F2", "#B8DDD0"),
-    "sedang": ("#8A4B08", "#FDF6E9", "#F0D5A8"),
-    "tinggi": ("#8C1D2C", "#FCF0F2", "#EFC4CB"),
+    "rendah": ("#115E59", "#CCFBF1", "#0F766E"),
+    "sedang": ("#92400E", "#FEF3C7", "#F59E0B"),
+    "tinggi": ("#9F1239", "#FFE4E6", "#FDA4AF"),
 }
 
 _LABEL_SHAP_ID: dict[str, str] = {
@@ -81,73 +81,11 @@ def format_nama_fitur_global(nama_fitur: str) -> str:
 
 
 def _badge_zona(label: str, kode_zona: str) -> str:
-    teks_c, bg_c, border_c = _WARNA_ZONA.get(kode_zona, (WARNA_TEKS, "#EFECE5", WARNA_BORDER))
+    teks_c, bg_c, border_c = _WARNA_ZONA.get(kode_zona, (WARNA_TEKS, "#F1F5F9", WARNA_BORDER))
     return (
         f'<span class="cs-badge" style="background:{bg_c}; border:1px solid {border_c}; '
         f'color:{teks_c};">{html.escape(label)}</span>'
     )
-
-
-def buat_editorial_hero(metrik: dict[str, Any]) -> str:
-    """Merender blok sorotan editorial asimetris di bagian atas halaman Ringkasan."""
-    selisih_auc = metrik["auc_opt"] - metrik["auc_rf"]
-    return rapikan_html(
-        f"""
-        <div class="cs-hero">
-          <div>
-            <div class="cs-kicker">Validasi Hold-out 20 Persen</div>
-            <div class="cs-hero-title">
-              Sensitivitas skrining tinggi dengan kalibrasi probabilitas terjaga
-            </div>
-            <p class="cs-hero-copy">
-              Model MLP Tuned berbasis Focal Loss dievaluasi pada 49,203 responden uji murni
-              tanpa SMOTE, menggunakan ambang skrining medis 0.37 hasil validasi silang.
-            </p>
-            <div class="cs-hero-stats">
-              <div>
-                <div class="cs-hero-num cs-hero-num--accent">{metrik['auc']:.4f}</div>
-                <div class="cs-hero-label">AUC-ROC data uji, {selisih_auc:+.4f} vs Random Forest</div>
-              </div>
-              <div>
-                <div class="cs-hero-num">{metrik['recall'] * 100:.2f}%</div>
-                <div class="cs-hero-label">Recall deteksi, {metrik['tp']:,} dari {metrik['tp'] + metrik['fn']:,} kasus</div>
-              </div>
-            </div>
-          </div>
-          <div class="cs-hero-ledger">
-            <div class="cs-ledger-row">
-              <span class="cs-ledger-k">Brier Score kalibrasi</span>
-              <span class="cs-ledger-v num-val">{metrik['brier']:.4f} vs RF {metrik['brier_rf']:.4f}</span>
-            </div>
-            <div class="cs-ledger-row">
-              <span class="cs-ledger-k">PR-AUC kelas minoritas</span>
-              <span class="cs-ledger-v num-val">{metrik['pr_auc']:.4f}</span>
-            </div>
-            <div class="cs-ledger-row">
-              <span class="cs-ledger-k">Spesifisitas pasien sehat</span>
-              <span class="cs-ledger-v num-val">{metrik['specificity'] * 100:.1f}%</span>
-            </div>
-            <div class="cs-ledger-row">
-              <span class="cs-ledger-k">Prevalensi positif uji</span>
-              <span class="cs-ledger-v num-val">5.46% dari 49,203 data</span>
-            </div>
-          </div>
-        </div>
-        """
-    )
-
-
-def buat_editorial_metric_strip(items: list[tuple[str, str, str]]) -> str:
-    """Merender 4 metrik sejajar dengan pemisah garis tipis, tanpa 4 kotak terpisah."""
-    sel = "".join(
-        '<div class="cs-metric-cell">'
-        f'<div class="cs-metric-k">{html.escape(label)}</div>'
-        f'<div class="cs-metric-v">{html.escape(nilai)}</div>'
-        f'<div class="cs-metric-m">{html.escape(meta)}</div>'
-        "</div>"
-        for label, nilai, meta in items
-    )
-    return rapikan_html(f'<div class="cs-metric-strip">{sel}</div>')
 
 
 def buat_html_shap_bars(
@@ -169,17 +107,17 @@ def buat_html_shap_bars(
         nilai = float(row["Mean_Abs_SHAP"])
         lebar = min(100.0, max(2.0, (nilai / nilai_maks) * 100.0))
         dominan = ambang_dominan is None or nilai > ambang_dominan
-        warna = warna_batang if dominan else WARNA_TAUPE
+        warna = warna_batang if dominan else WARNA_SLATE
         bobot = "600" if dominan and ambang_dominan is not None else "500"
         baris.append(
             '<div class="cs-bar-row">'
-            f'<span class="num-val" style="color:{WARNA_SEKUNDER}; font-size:12px;">{idx:02d}</span>'
+            f'<span class="num-val" style="color:{WARNA_SEKUNDER}; font-size:0.74rem;">{idx:02d}</span>'
             f'<span title="{html.escape(nama_raw)}" style="font-weight:{bobot}; overflow:hidden; '
             f'text-overflow:ellipsis; white-space:nowrap;">{label}</span>'
             '<div class="cs-bar-track">'
             f'<div class="cs-bar-fill" style="width:{lebar:.1f}%; background:{warna};"></div>'
             "</div>"
-            f'<span class="num-val" style="text-align:right; font-weight:{bobot}; font-size:12.5px;">'
+            f'<span class="num-val" style="text-align:right; font-weight:{bobot}; font-size:0.78rem;">'
             f"{nilai:.5f}</span></div>"
         )
 
@@ -187,12 +125,12 @@ def buat_html_shap_bars(
     if ambang_dominan is not None:
         legenda = (
             f'<div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:8px; '
-            f'font-size:12.5px; color:{WARNA_SEKUNDER};">'
+            f'font-size:0.78rem; color:{WARNA_SEKUNDER};">'
             f'<span style="display:inline-flex; align-items:center; gap:6px;">'
             f'<span style="width:9px; height:9px; border-radius:2px; background:{warna_batang};"></span>'
             f"Pengaruh dominan, di atas {ambang_dominan:.3f}</span>"
             f'<span style="display:inline-flex; align-items:center; gap:6px;">'
-            f'<span style="width:9px; height:9px; border-radius:2px; background:{WARNA_TAUPE};"></span>'
+            f'<span style="width:9px; height:9px; border-radius:2px; background:{WARNA_SLATE};"></span>'
             f"Faktor pendukung, hingga {ambang_dominan:.3f}</span></div>"
         )
     return rapikan_html(f"<div>{legenda}{''.join(baris)}</div>")
@@ -212,12 +150,12 @@ def buat_html_donut_deteksi(
     p_fn = max(0.0, keliling - p_tp)
 
     svg = (
-        '<svg viewBox="0 0 180 180" width="132" height="132" '
+        '<svg viewBox="0 0 180 180" width="128" height="128" '
         'style="transform:rotate(-90deg); display:block;" aria-hidden="true">'
-        '<circle cx="90" cy="90" r="66" fill="none" stroke="#EFECE5" stroke-width="15"></circle>'
+        '<circle cx="90" cy="90" r="66" fill="none" stroke="#F1F5F9" stroke-width="15"></circle>'
         f'<circle cx="90" cy="90" r="66" fill="none" stroke="{WARNA_AKSEN}" stroke-width="15" '
         f'stroke-dasharray="{p_tp:.2f} {keliling:.2f}" stroke-dashoffset="0"></circle>'
-        f'<circle cx="90" cy="90" r="66" fill="none" stroke="#C9C2B4" stroke-width="15" '
+        f'<circle cx="90" cy="90" r="66" fill="none" stroke="#CBD5E1" stroke-width="15" '
         f'stroke-dasharray="{p_fn:.2f} {keliling:.2f}" stroke-dashoffset="{-p_tp:.2f}"></circle>'
         "</svg>"
     )
@@ -225,36 +163,39 @@ def buat_html_donut_deteksi(
     return rapikan_html(
         f"""
         <div class="cs-surface">
-          <div class="cs-sec-head">
-            <div class="cs-title">{html.escape(judul)}</div>
-            <div class="cs-sub">Proporsi deteksi pada {total_pos:,} kasus positif data uji</div>
+          <div class="cs-panel-head">
+            <div>
+              <div class="cs-title">{html.escape(judul)}</div>
+              <div class="cs-sub">Proporsi deteksi pada {total_pos:,} kasus positif data uji</div>
+            </div>
+            <span class="cs-chip">Recall {rec_pct:.1f}%</span>
           </div>
-          <div style="display:flex; align-items:center; justify-content:center; gap:22px;
-                      flex-wrap:wrap; margin:12px 0 16px;">
-            <div style="position:relative; width:132px; height:132px; flex-shrink:0;">
+          <div style="display:flex; align-items:center; justify-content:center; gap:20px;
+                      flex-wrap:wrap; margin:10px 0 14px;">
+            <div style="position:relative; width:128px; height:128px; flex-shrink:0;">
               {svg}
               <div style="position:absolute; inset:0; display:flex; flex-direction:column;
                           align-items:center; justify-content:center;">
-                <span class="num-val" style="font-family:var(--font-serif); font-size:22px; font-weight:600;">
+                <span class="num-val" style="font-size:1.15rem; font-weight:700; color:{WARNA_TEKS};">
                   {rec_pct:.1f}%
                 </span>
-                <span style="font-size:12px; color:{WARNA_SEKUNDER};">Recall</span>
+                <span style="font-size:0.72rem; color:{WARNA_SEKUNDER};">Recall</span>
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
               <div>
-                <div style="color:{WARNA_SEKUNDER}; font-size:12px;">Kasus terdeteksi</div>
-                <div class="num-val" style="font-size:17px; font-weight:600;">{tp:,} kasus</div>
+                <div style="color:{WARNA_SEKUNDER}; font-size:0.75rem;">Kasus terdeteksi</div>
+                <div class="num-val" style="font-size:1.02rem; font-weight:700;">{tp:,} kasus</div>
               </div>
               <div>
-                <div style="color:{WARNA_SEKUNDER}; font-size:12px;">Kasus terlewat</div>
-                <div class="num-val" style="font-size:16px; font-weight:600; color:#8C1D2C;">
+                <div style="color:{WARNA_SEKUNDER}; font-size:0.75rem;">Kasus terlewat</div>
+                <div class="num-val" style="font-size:0.95rem; font-weight:700; color:{WARNA_AKSEN};">
                   {fn:,} kasus &middot; {fn_pct:.1f}%
                 </div>
               </div>
             </div>
           </div>
-          <div style="border-top:1px solid {WARNA_BORDER}; padding-top:8px;">
+          <div style="border-top:1px solid {WARNA_BORDER}; padding-top:6px;">
             <div class="cs-ledger-row">
               <span class="cs-ledger-k">Spesifisitas pasien sehat</span>
               <span class="cs-ledger-v num-val">{spec_pct:.1f}% &middot; {tn:,}</span>
@@ -275,14 +216,17 @@ def buat_html_riwayat_skrining(riwayat: list[dict[str, Any]]) -> str:
         return rapikan_html(
             """
             <div class="cs-surface">
-              <div class="cs-sec-head">
-                <div class="cs-title">Riwayat Skrining Sesi Ini</div>
-                <div class="cs-sub">Belum ada pemeriksaan yang dijalankan pada sesi aktif.</div>
+              <div class="cs-panel-head">
+                <div>
+                  <div class="cs-title">Riwayat Skrining Sesi Ini</div>
+                  <div class="cs-sub">Belum ada pemeriksaan yang dijalankan pada sesi aktif</div>
+                </div>
+                <span class="cs-chip">0 pasien</span>
               </div>
               <div class="cs-panel-muted">
-                Buka tab <strong style="color:#181615;">Skrining Pasien</strong>, lengkapi profil
-                kesehatan, lalu tekan <strong style="color:#181615;">Hitung Skor Risiko</strong>.
-                Hasil indeks risiko dan pendorong SHAP akan tercatat otomatis di sini.
+                Buka tab <strong style="color:#0F172A;">Skrining Pasien</strong>, pilih contoh
+                profil atau isi formulir kesehatan, lalu tekan
+                <strong style="color:#0F172A;">Hitung Skor Risiko</strong>.
               </div>
             </div>
             """
@@ -291,7 +235,7 @@ def buat_html_riwayat_skrining(riwayat: list[dict[str, Any]]) -> str:
     terakhir = riwayat[0]
     badge_terakhir = _badge_zona(str(terakhir["zona_label"]), str(terakhir["zona_kode"]))
     faktor_html = "".join(
-        '<div class="cs-ledger-row" style="padding:7px 0;">'
+        '<div class="cs-ledger-row" style="padding:6px 0;">'
         f'<span>{html.escape(str(lbl))}</span>'
         f'<span class="num-val" style="font-weight:600; color:'
         f'{WARNA_PENDORONG if val >= 0 else WARNA_PROTEKTIF};">{val:+.4f}</span></div>'
@@ -312,22 +256,25 @@ def buat_html_riwayat_skrining(riwayat: list[dict[str, Any]]) -> str:
     return rapikan_html(
         f"""
         <div class="cs-surface">
-          <div class="cs-sec-head">
-            <div class="cs-title">Riwayat Skrining Sesi Ini</div>
-            <div class="cs-sub">{len(riwayat)} pasien tersimpan lokal pada sesi browser aktif</div>
+          <div class="cs-panel-head">
+            <div>
+              <div class="cs-title">Riwayat Skrining Sesi Ini</div>
+              <div class="cs-sub">Tersimpan lokal pada sesi browser aktif</div>
+            </div>
+            <span class="cs-chip">{len(riwayat)} pasien</span>
           </div>
-          <div class="cs-panel-muted" style="margin-bottom:14px;">
+          <div class="cs-panel-muted" style="margin-bottom:12px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
               <div>
-                <div class="num-val" style="font-size:12px; color:{WARNA_SEKUNDER};">
+                <div class="num-val" style="font-size:0.74rem; color:{WARNA_SEKUNDER};">
                   Pasien #{terakhir["nomor"]} &middot; {html.escape(terakhir["waktu"])}
                 </div>
-                <div style="font-size:14.5px; font-weight:600; color:{WARNA_TEKS}; margin-top:2px;">
+                <div style="font-size:0.9rem; font-weight:600; color:{WARNA_TEKS}; margin-top:2px;">
                   {html.escape(terakhir["profil_ringkas"])}
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:10px;">
-                <span class="num-val" style="font-family:var(--font-serif); font-size:22px; font-weight:600; color:{WARNA_TEKS};">
+                <span class="num-val" style="font-size:1.15rem; font-weight:700; color:{WARNA_TEKS};">
                   {terakhir["skor_risiko"]:.4f}
                 </span>
                 {badge_terakhir}
@@ -362,34 +309,31 @@ def buat_html_ringkasan_sesi(riwayat: list[dict[str, Any]]) -> str:
     jml_s = sum(1 for r in riwayat if r["zona_kode"] == "sedang")
     jml_t = sum(1 for r in riwayat if r["zona_kode"] == "tinggi")
     skor_txt = f"{riwayat[0]['skor_risiko']:.4f}" if riwayat else "-"
-    zona_txt = html.escape(riwayat[0]["zona_label"]) if riwayat else "Belum ada analisis"
+    zona_txt = html.escape(riwayat[0]["zona_label"]) if riwayat else "Belum ada"
 
     return rapikan_html(
         f"""
         <div class="cs-surface">
-          <div class="cs-sec-head" style="margin-bottom:10px;">
+          <div class="cs-panel-head">
             <div class="cs-title">Ringkasan Sesi Skrining</div>
+            <span class="cs-chip">Total {len(riwayat)}</span>
           </div>
-          <div class="cs-ledger-row">
-            <span class="cs-ledger-k">Total pasien diskrining</span>
-            <span class="cs-ledger-v num-val">{len(riwayat)}</span>
-          </div>
-          <div class="cs-ledger-row" style="margin-bottom:12px;">
+          <div class="cs-ledger-row" style="margin-bottom:10px;">
             <span class="cs-ledger-k">Skor pemeriksaan terakhir</span>
             <span class="cs-ledger-v num-val">{skor_txt} &middot; {zona_txt}</span>
           </div>
           <div class="cs-grid-3" style="gap:8px; text-align:center;">
-            <div style="background:#ECF6F2; border:1px solid #B8DDD0; border-radius:6px; padding:8px;">
-              <div class="num-val" style="font-size:18px; font-weight:700; color:#1B4D3E;">{jml_r}</div>
-              <div style="font-size:12px; font-weight:600; color:#1B4D3E;">Rendah</div>
+            <div style="background:#CCFBF1; border:1px solid #0F766E; border-radius:6px; padding:8px;">
+              <div class="num-val" style="font-size:1.08rem; font-weight:700; color:#115E59;">{jml_r}</div>
+              <div style="font-size:0.74rem; font-weight:600; color:#115E59;">Rendah</div>
             </div>
-            <div style="background:#FDF6E9; border:1px solid #F0D5A8; border-radius:6px; padding:8px;">
-              <div class="num-val" style="font-size:18px; font-weight:700; color:#8A4B08;">{jml_s}</div>
-              <div style="font-size:12px; font-weight:600; color:#8A4B08;">Sedang</div>
+            <div style="background:#FEF3C7; border:1px solid #F59E0B; border-radius:6px; padding:8px;">
+              <div class="num-val" style="font-size:1.08rem; font-weight:700; color:#92400E;">{jml_s}</div>
+              <div style="font-size:0.74rem; font-weight:600; color:#92400E;">Sedang</div>
             </div>
-            <div style="background:#FCF0F2; border:1px solid #EFC4CB; border-radius:6px; padding:8px;">
-              <div class="num-val" style="font-size:18px; font-weight:700; color:#8C1D2C;">{jml_t}</div>
-              <div style="font-size:12px; font-weight:600; color:#8C1D2C;">Tinggi</div>
+            <div style="background:#FFE4E6; border:1px solid #FDA4AF; border-radius:6px; padding:8px;">
+              <div class="num-val" style="font-size:1.08rem; font-weight:700; color:#9F1239;">{jml_t}</div>
+              <div style="font-size:0.74rem; font-weight:600; color:#9F1239;">Tinggi</div>
             </div>
           </div>
         </div>
@@ -411,10 +355,10 @@ def buat_html_kartu_skor_risiko(
     pos_skor = min(max(skor_risiko / batas_skala_maks, 0.01), 0.99) * 100.0
 
     kode = str(zona.get("kode", "rendah"))
-    warna_teks = _WARNA_ZONA.get(kode, (WARNA_TEKS, "#EFECE5", WARNA_BORDER))[0]
+    warna_teks = _WARNA_ZONA.get(kode, (WARNA_TEKS, "#F1F5F9", WARNA_BORDER))[0]
     badge = _badge_zona(str(zona["label"]), kode)
     profil_html = (
-        f'<div class="cs-sub" style="margin:0 0 12px 0;">{html.escape(profil_chip)}</div>'
+        f'<div class="cs-sub" style="margin:0 0 10px 0;">{html.escape(profil_chip)}</div>'
         if profil_chip
         else ""
     )
@@ -422,30 +366,30 @@ def buat_html_kartu_skor_risiko(
     return rapikan_html(
         f"""
         <div class="cs-surface">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
-            <span class="cs-kicker" style="margin:0; color:{WARNA_SEKUNDER};">Indeks Risiko Penyakit Jantung</span>
+          <div class="cs-panel-head">
+            <div class="cs-title">Indeks Risiko Penyakit Jantung</div>
             {badge}
           </div>
           {profil_html}
-          <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <div class="num-val" style="font-family:var(--font-serif); font-size:38px; font-weight:600; line-height:1.05; color:{warna_teks};">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div class="num-val" style="font-size:2.1rem; font-weight:700; line-height:1.05; color:{warna_teks};">
               {skor_risiko:.4f}
             </div>
-            <div style="font-size:13px; color:{WARNA_SEKUNDER};">
+            <div style="font-size:0.8rem; color:{WARNA_SEKUNDER};">
               Ambang OOF <strong class="num-val" style="color:{WARNA_TEKS};">{thr_s:.2f} / {thr_t:.2f}</strong>
             </div>
           </div>
-          <div style="margin:10px 0 6px;">
+          <div style="margin:8px 0 6px;">
             <div style="position:relative; height:10px; width:100%; border-radius:999px; display:flex;
-                        background:#EFECE5; border:1px solid {WARNA_BORDER};">
-              <div style="width:{p_rendah:.2f}%; background:#B8DDD0; border-right:1.5px solid #1B4D3E; height:100%; border-radius:999px 0 0 999px;"></div>
-              <div style="width:{p_sedang:.2f}%; background:#F0D5A8; border-right:1.5px solid #8A4B08; height:100%;"></div>
-              <div style="width:{p_tinggi:.2f}%; background:#EFC4CB; height:100%; border-radius:0 999px 999px 0;"></div>
+                        background:#F1F5F9; border:1px solid #CBD5E1;">
+              <div style="width:{p_rendah:.2f}%; background:#99F6E4; border-right:1.5px solid #0F766E; height:100%; border-radius:999px 0 0 999px;"></div>
+              <div style="width:{p_sedang:.2f}%; background:#FDE68A; border-right:1.5px solid #92400E; height:100%;"></div>
+              <div style="width:{p_tinggi:.2f}%; background:#FECDD3; height:100%; border-radius:0 999px 999px 0;"></div>
               <div style="position:absolute; left:calc({pos_skor:.2f}% - 5px); top:-5px; width:10px; height:18px;
                           background:{WARNA_TEKS}; border-radius:3px; border:2px solid #FFFFFF;"
                    title="Skor Pasien: {skor_risiko:.4f}"></div>
             </div>
-            <div class="num-val" style="position:relative; height:20px; margin-top:6px; font-size:11.5px; color:{WARNA_SEKUNDER};">
+            <div class="num-val" style="position:relative; height:18px; margin-top:6px; font-size:0.72rem; color:{WARNA_SEKUNDER};">
               <span style="position:absolute; left:0;">0.00</span>
               <span style="position:absolute; left:{p_rendah:.2f}%; transform:translateX(-50%); font-weight:600;">{thr_s:.2f}</span>
               <span style="position:absolute; left:{p_rendah + p_sedang:.2f}%; transform:translateX(-50%); color:{WARNA_TEKS}; font-weight:600;">{thr_t:.2f}</span>
@@ -462,7 +406,7 @@ def buat_html_kartu_skor_risiko(
 
 
 def buat_grafik_shap_lokal(df_shap_top: pd.DataFrame) -> plt.Figure:
-    """Membuat diverging horizontal bar chart SHAP lokal (Oxblood vs Deep Pine)."""
+    """Membuat diverging horizontal bar chart SHAP lokal (Crimson vs Teal)."""
     df_plot = df_shap_top.iloc[::-1].copy()
     fig, ax = plt.subplots(figsize=(6.6, 4.4), dpi=160, facecolor="#FFFFFF")
     ax.set_facecolor("#FFFFFF")
@@ -523,7 +467,7 @@ def buat_html_ringkasan_faktor_shap(
         if not items:
             return f'<div class="cs-sub">{kosong}</div>'
         return "".join(
-            '<div class="cs-ledger-row" style="padding:7px 0;">'
+            '<div class="cs-ledger-row" style="padding:6px 0;">'
             f'<span>{html.escape(str(i["Label_Fitur"]))}</span>'
             f'<span class="num-val" style="font-weight:600; color:{warna}; white-space:nowrap;">'
             f'{float(i["Nilai_SHAP"]):+.4f}</span></div>'
@@ -533,20 +477,20 @@ def buat_html_ringkasan_faktor_shap(
     return rapikan_html(
         f"""
         <div class="cs-surface">
-          <div style="margin-bottom:14px;">
-            <div class="cs-title" style="font-size:15.5px; margin-bottom:4px;">Tiga Pendorong Risiko Terkuat</div>
+          <div style="margin-bottom:12px;">
+            <div class="cs-title" style="font-size:0.9rem; margin-bottom:4px;">Tiga Pendorong Risiko Terkuat</div>
             {_daftar(pendorong, WARNA_PENDORONG, "Tidak ada faktor pendorong dominan.")}
           </div>
-          <div style="margin-bottom:14px;">
-            <div class="cs-title" style="font-size:15.5px; margin-bottom:4px;">Tiga Faktor Protektif Terkuat</div>
+          <div style="margin-bottom:12px;">
+            <div class="cs-title" style="font-size:0.9rem; margin-bottom:4px;">Tiga Faktor Protektif Terkuat</div>
             {_daftar(protektif, WARNA_PROTEKTIF, "Tidak ada faktor protektif dominan.")}
           </div>
-          <div class="cs-panel-muted" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.5px;">
+          <div class="cs-panel-muted" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.78rem;">
             <div style="flex:1; min-width:200px;">
               <strong style="color:{WARNA_TEKS};">Disclaimer Medis:</strong> Alat bantu skrining awal
               berbasis survei CDC BRFSS 2022, bukan pengganti diagnosis dokter.
             </div>
-            <span class="num-val" style="font-size:12px; white-space:nowrap;">{durasi_ms:.1f} ms</span>
+            <span class="num-val" style="font-size:0.74rem; white-space:nowrap;">{durasi_ms:.1f} ms</span>
           </div>
         </div>
         """
@@ -579,37 +523,40 @@ def buat_html_ringkasan_kalibrasi(
 
     return rapikan_html(
         f"""
-        <div style="display:flex; flex-direction:column; gap:14px;">
-          <div>
-            <div class="cs-title" style="font-size:16.5px;">Ringkasan Kalibrasi dan Deteksi Data Uji</div>
-            <div class="cs-sub" style="margin-bottom:10px;">Rincian TN, FP, FN, dan TP pada 49,203 responden uji</div>
-            <div class="cs-table-wrap">
-              <table class="cs-table">
-                <thead>
-                  <tr>
-                    <th style="text-align:left;">Titik Operasi</th>
-                    <th style="text-align:right;">TN</th>
-                    <th style="text-align:right;">FP</th>
-                    <th style="text-align:right;">FN</th>
-                    <th style="text-align:right;">TP</th>
-                  </tr>
-                </thead>
-                <tbody>{baris_cm}</tbody>
-              </table>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="cs-panel-head" style="margin-bottom:0;">
+            <div>
+              <div class="cs-title">Ringkasan Kalibrasi dan Deteksi Data Uji</div>
+              <div class="cs-sub">Rincian TN, FP, FN, dan TP pada 49,203 responden uji</div>
             </div>
+            <span class="cs-chip">Brier {brier_mlp:.4f}</span>
           </div>
-          <div class="cs-grid-3" style="gap:10px;">
-            <div class="cs-panel-muted" style="padding:10px 12px;">
-              <div style="font-size:12px;">Spesifisitas</div>
-              <div class="num-val" style="font-size:17px; font-weight:600; color:{WARNA_TEKS};">{spec_pct:.1f}%</div>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Titik Operasi</th>
+                  <th style="text-align:right;">TN</th>
+                  <th style="text-align:right;">FP</th>
+                  <th style="text-align:right;">FN</th>
+                  <th style="text-align:right;">TP</th>
+                </tr>
+              </thead>
+              <tbody>{baris_cm}</tbody>
+            </table>
+          </div>
+          <div class="cs-grid-3" style="gap:8px;">
+            <div class="cs-panel-muted" style="padding:9px 11px;">
+              <div style="font-size:0.74rem;">Spesifisitas</div>
+              <div class="num-val" style="font-size:1.02rem; font-weight:700; color:{WARNA_TEKS};">{spec_pct:.1f}%</div>
             </div>
-            <div class="cs-panel-muted" style="padding:10px 12px;">
-              <div style="font-size:12px;">Nilai Prediktif Negatif</div>
-              <div class="num-val" style="font-size:17px; font-weight:600; color:{WARNA_TEKS};">{npv_pct:.1f}%</div>
+            <div class="cs-panel-muted" style="padding:9px 11px;">
+              <div style="font-size:0.74rem;">NPV</div>
+              <div class="num-val" style="font-size:1.02rem; font-weight:700; color:{WARNA_TEKS};">{npv_pct:.1f}%</div>
             </div>
-            <div class="cs-panel-muted" style="padding:10px 12px;">
-              <div style="font-size:12px;">Prevalensi Uji</div>
-              <div class="num-val" style="font-size:17px; font-weight:600; color:{WARNA_TEKS};">{prev_pct:.2f}%</div>
+            <div class="cs-panel-muted" style="padding:9px 11px;">
+              <div style="font-size:0.74rem;">Prevalensi Uji</div>
+              <div class="num-val" style="font-size:1.02rem; font-weight:700; color:{WARNA_TEKS};">{prev_pct:.2f}%</div>
             </div>
           </div>
           <div class="cs-panel-muted">
@@ -633,7 +580,7 @@ def buat_tabel_html_publikasi(
     indeks_sorotan: set[int] | None = None,
     format_desimal: dict[str, str] | None = None,
 ) -> str:
-    """Merender tabel evaluasi publikasi bersih dengan sorotan aksen halus."""
+    """Merender tabel evaluasi bersih dengan sorotan aksen halus."""
     sorotan = indeks_sorotan or set()
     fmt_map = format_desimal or {}
     thead = "".join(

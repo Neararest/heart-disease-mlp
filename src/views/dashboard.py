@@ -1,4 +1,4 @@
-"""Halaman 1: Ringkasan editorial performa model, SHAP global, deteksi skrining, dan sesi."""
+"""Halaman 1: Ringkasan SHAP global, cakupan deteksi skrining, CTA, dan riwayat sesi."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (
-    buat_editorial_hero,
     buat_html_donut_deteksi,
     buat_html_ringkasan_sesi,
     buat_html_riwayat_skrining,
@@ -24,11 +23,9 @@ def render_halaman_dashboard(
     df_eval: pd.DataFrame | None,
     metadata: dict[str, Any] | None,
 ) -> None:
-    """Merender halaman Ringkasan dengan hero editorial asimetris dan grid 2 kolom."""
+    """Merender halaman Ringkasan terstruktur langsung di bawah sticky KPI + tabs."""
     metrik = ambil_metrik_skrining_medis(df_eval, metadata)
     riwayat = st.session_state["riwayat_skrining"]
-
-    st.markdown(buat_editorial_hero(metrik), unsafe_allow_html=True)
 
     col_kiri, col_kanan = st.columns([1.45, 1], gap="medium")
 
@@ -37,11 +34,14 @@ def render_halaman_dashboard(
             st.markdown(
                 rapikan_html(
                     """
-                    <div class="cs-sec-head">
-                      <div class="cs-title">Sepuluh Faktor Risiko Terkuat</div>
-                      <div class="cs-sub">
-                        Peringkat Mean |SHAP| MLP Tuned pada 1.000 sampel uji terstratifikasi
+                    <div class="cs-panel-head">
+                      <div>
+                        <div class="cs-title">Sepuluh Faktor Risiko Terkuat</div>
+                        <div class="cs-sub">
+                          Peringkat Mean |SHAP| MLP Tuned pada 1.000 sampel uji terstratifikasi
+                        </div>
                       </div>
+                      <span class="cs-chip">GradientExplainer</span>
                     </div>
                     """
                 ),
@@ -70,12 +70,14 @@ def render_halaman_dashboard(
             st.markdown(
                 rapikan_html(
                     """
-                    <div class="cs-sec-head" style="margin-bottom:12px;">
-                      <div class="cs-title">Skrining Profil Pasien</div>
-                      <div class="cs-sub">
-                        Isi 38 indikator klinis CDC 2022 untuk menghitung indeks risiko
-                        dan kontribusi faktor SHAP secara langsung.
+                    <div class="cs-panel-head" style="margin-bottom:10px;">
+                      <div>
+                        <div class="cs-title">Skrining Profil Pasien</div>
+                        <div class="cs-sub">
+                          38 indikator klinis CDC 2022 · 3 profil uji cepat tersedia
+                        </div>
                       </div>
+                      <span class="cs-chip">MLP Tuned</span>
                     </div>
                     """
                 ),

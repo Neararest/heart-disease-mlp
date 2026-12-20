@@ -1,4 +1,4 @@
-"""Shell UI editorial: loader CSS, masthead, underline tabs, dan helper gambar."""
+"""Shell UI bersama bergaya EEGScope: brand header, sticky topbar KPI + tabs, dan helper."""
 
 from __future__ import annotations
 
@@ -49,21 +49,28 @@ CM_EVALUASI_3_TITIK: list[dict[str, Any]] = [
     },
 ]
 
+_SVG_LOGO = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    'stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true">'
+    '<polyline points="2 12 6 12 9 4 13 20 16 12 22 12"></polyline></svg>'
+)
+
 
 def terapkan_design_system() -> None:
-    """Menginjeksikan stylesheet Editorial Clinical."""
+    """Menginjeksikan stylesheet klinis modern."""
     css_text = STYLE_CSS_PATH.read_text(encoding="utf-8")
     st.markdown(rapikan_html(f"<style>\n{css_text}\n</style>"), unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner=False)
 def _baca_bytes_gambar(path_str: str) -> bytes:
-    """Membaca bytes gambar secara ter-cache agar tidak putus saat rerun Streamlit."""
+    """Membaca bytes gambar secara ter-cache agar stabil saat rerun Streamlit."""
     return Path(path_str).read_bytes()
 
 
 def tampilkan_gambar_aman(path_gambar: Path, keterangan: str) -> None:
-    """Menampilkan figur evaluasi dari outputs/figures/ secara stabil."""
+    """Menampilkan figur evaluasi dari outputs/figures/ secara penuh."""
     if path_gambar.exists():
         st.image(_baca_bytes_gambar(str(path_gambar)), width="stretch")
         st.markdown(
@@ -127,29 +134,25 @@ def render_brand_header(
     metadata: dict[str, Any] | None,
     error_model: str | None,
 ) -> None:
-    """Merender masthead editorial bersih dengan akun penguji aktif dan tombol keluar."""
+    """Merender header brand ringkas dengan logo dan tombol keluar."""
     del metadata
     email_aktif = str(st.session_state.get("auth_email", "")).strip()
-    if error_model is None:
-        info_model = "Model aktif: <strong>MLP Tuned</strong> &middot; 49,203 observasi uji"
-    else:
-        info_model = '<span class="cs-masthead-meta--warn">Artefak model perlu diperiksa</span>'
+    sub = "Skrining Risiko Penyakit Jantung · MLP Tuned & SHAP · CDC BRFSS 2022"
+    if error_model is not None:
+        sub = "Artefak model belum lengkap · periksa folder models/"
+    elif email_aktif:
+        sub = f"{sub} · {email_aktif}"
 
-    info_akun = f" &middot; {html.escape(email_aktif)}" if email_aktif else ""
-    col_brand, col_logout = st.columns([5.2, 1], gap="small", vertical_alignment="bottom")
+    col_brand, col_logout = st.columns([5.8, 1], gap="small", vertical_alignment="center")
     with col_brand:
         st.markdown(
             rapikan_html(
                 f"""
-                <div class="cs-masthead" style="padding-bottom:6px;">
-                  <div>
+                <div class="cs-brand">
+                  <div class="cs-logo-box">{_SVG_LOGO}</div>
+                  <div style="min-width:0;">
                     <h1 class="cs-brand-title">CardiovascularScreen</h1>
-                    <p class="cs-brand-sub">
-                      Skrining risiko penyakit jantung berbasis MLP dan SHAP pada survei CDC BRFSS 2022
-                    </p>
-                    <div class="cs-masthead-meta" style="margin-top:4px; white-space:normal;">
-                      {info_model}{info_akun}
-                    </div>
+                    <p class="cs-brand-sub">{html.escape(sub)}</p>
                   </div>
                 </div>
                 """
@@ -166,20 +169,50 @@ def render_brand_header(
         )
 
 
-def render_top_nav() -> str:
-    """Merender navigasi underline tabs yang menempel saat gulir."""
+def render_sticky_topbar(metrik: dict[str, Any]) -> str:
+    """Merender sticky topbar berisi 4 kartu KPI ringkas + full-width shadcn/ui tabs."""
     if st.session_state.get("main_nav_tabs") not in TAB_OPTIONS:
         st.session_state["main_nav_tabs"] = st.session_state.get(
             "halaman_aktif", TAB_OPTIONS[0]
         )
 
-    with st.container(key="top_nav_bar"):
+    selisih_auc = metrik["auc_opt"] - metrik["auc_rf"]
+    kpi_html = rapikan_html(
+        f"""
+        <div class="cs-kpi-grid">
+          <div class="cs-kpi-card">
+            <div class="cs-kpi-title">AUC-ROC Data Uji</div>
+            <div class="cs-kpi-val">{metrik['auc']:.4f}</div>
+            <div class="cs-kpi-desc">MLP Tuned · {selisih_auc:+.4f} vs RF</div>
+          </div>
+          <div class="cs-kpi-card">
+            <div class="cs-kpi-title">Brier Score Kalibrasi</div>
+            <div class="cs-kpi-val">{metrik['brier']:.4f}</div>
+            <div class="cs-kpi-desc">Random Forest {metrik['brier_rf']:.4f}</div>
+          </div>
+          <div class="cs-kpi-card">
+            <div class="cs-kpi-title">Observasi Hold-out</div>
+            <div class="cs-kpi-val">49,203</div>
+            <div class="cs-kpi-desc">Prevalensi positif 5.46%</div>
+          </div>
+          <div class="cs-kpi-card cs-kpi-card--mint">
+            <div class="cs-kpi-title">Recall Ambang 0.37</div>
+            <div class="cs-kpi-val">{metrik['recall'] * 100:.2f}%</div>
+            <div class="cs-kpi-desc">{metrik['tp']:,} dari {metrik['tp'] + metrik['fn']:,} kasus terdeteksi</div>
+          </div>
+        </div>
+        """
+    )
+
+    with st.container(key="sticky_topbar"):
+        st.markdown(kpi_html, unsafe_allow_html=True)
         terpilih = st.segmented_control(
             "Navigasi Utama",
             options=TAB_OPTIONS,
             selection_mode="single",
             label_visibility="collapsed",
             key="main_nav_tabs",
+            width="stretch",
         )
     halaman = terpilih if terpilih in TAB_OPTIONS else st.session_state["halaman_aktif"]
     st.session_state["halaman_aktif"] = halaman

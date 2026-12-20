@@ -7,7 +7,12 @@ from typing import Any
 import streamlit as st
 
 from src.auth import wajib_login
-from src.layout import render_brand_header, render_top_nav, terapkan_design_system
+from src.layout import (
+    ambil_metrik_skrining_medis,
+    render_brand_header,
+    render_sticky_topbar,
+    terapkan_design_system,
+)
 from src.predictor import (
     muat_bundel_model,
     muat_csv_evaluasi,
@@ -26,7 +31,7 @@ from src.views import (
 def main() -> None:
     """Entry point utama aplikasi Streamlit CardiovascularScreen."""
     st.set_page_config(
-        page_title="CardiovascularScreen: Skrining Risiko Penyakit Jantung",
+        page_title="CardiovascularScreen · Skrining Risiko Penyakit Jantung",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
@@ -38,6 +43,7 @@ def main() -> None:
 
     metadata = muat_metadata_deployment()
     df_eval = muat_csv_evaluasi("final_test_evaluation.csv")
+    metrik = ambil_metrik_skrining_medis(df_eval, metadata)
 
     bundel_model: dict[str, Any] | None = None
     error_model: str | None = None
@@ -47,7 +53,7 @@ def main() -> None:
         error_model = str(exc)
 
     render_brand_header(metadata, error_model)
-    halaman = render_top_nav()
+    halaman = render_sticky_topbar(metrik)
 
     if halaman == "Ringkasan":
         render_halaman_dashboard(df_eval, metadata)

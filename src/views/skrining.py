@@ -154,7 +154,7 @@ def render_halaman_skrining(
                         f"""
                         <div class="cs-bmi-bar">
                           <span>Indeks Massa Tubuh</span>
-                          <span class="num-val" style="color:#181615; font-weight:600;">
+                          <span class="num-val" style="color:#0F172A; font-weight:700;">
                             {bmi_live:.2f} kg/m&sup2; &middot; {html.escape(kat_bmi_live)}
                           </span>
                         </div>
@@ -268,29 +268,32 @@ def render_halaman_skrining(
                     rapikan_html(
                         f"""
                         <div class="cs-surface">
-                          <div class="cs-sec-head">
-                            <div class="cs-title">Laporan Risiko Pasien</div>
-                            <div class="cs-sub">
-                              Pilih salah satu contoh profil uji atau lengkapi formulir di sisi kiri,
-                              lalu tekan <strong style="color:#181615;">Hitung Skor Risiko</strong>
-                              untuk melihat indeks risiko dan kontributor SHAP lokal.
+                          <div class="cs-panel-head">
+                            <div>
+                              <div class="cs-title">Laporan Risiko Pasien</div>
+                              <div class="cs-sub">Hasil indeks risiko dan kontributor SHAP lokal</div>
                             </div>
+                            <span class="cs-chip">Siap Hitung</span>
                           </div>
+                          <p style="font-size:0.84rem; color:#475569; line-height:1.5; margin:0 0 12px 0;">
+                            Pilih salah satu contoh profil uji atau lengkapi formulir di sisi kiri,
+                            lalu tekan <strong style="color:#0F172A;">Hitung Skor Risiko</strong>.
+                          </p>
                           <div class="cs-panel-muted">
-                            <div style="font-weight:600; color:#181615; margin-bottom:6px;">
+                            <div style="font-weight:700; color:#0F172A; margin-bottom:6px;">
                               Acuan Tiga Zona Ambang OOF
                             </div>
                             <div class="cs-ledger-row" style="padding:6px 0;">
                               <span>Risiko Rendah</span>
-                              <span class="num-val" style="font-weight:600; color:#1B4D3E;">&lt; {thr_s:.2f}</span>
+                              <span class="num-val" style="font-weight:700; color:#115E59;">&lt; {thr_s:.2f}</span>
                             </div>
                             <div class="cs-ledger-row" style="padding:6px 0;">
                               <span>Risiko Sedang &middot; Skrining Medis</span>
-                              <span class="num-val" style="font-weight:600; color:#8A4B08;">{thr_s:.2f} hingga &lt;{thr_t:.2f}</span>
+                              <span class="num-val" style="font-weight:700; color:#92400E;">{thr_s:.2f} hingga &lt;{thr_t:.2f}</span>
                             </div>
                             <div class="cs-ledger-row" style="padding:6px 0;">
                               <span>Risiko Tinggi &middot; Optimal F1</span>
-                              <span class="num-val" style="font-weight:600; color:#8C1D2C;">&gt;= {thr_t:.2f}</span>
+                              <span class="num-val" style="font-weight:700; color:#9F1239;">&gt;= {thr_t:.2f}</span>
                             </div>
                           </div>
                         </div>
