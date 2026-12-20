@@ -1,4 +1,4 @@
-"""Halaman 3: Evaluasi Model (metrik 20% data uji, tabel perbandingan, dan galeri grafik)."""
+"""Halaman 3: Evaluasi Model pada 20 persen data uji murni dan galeri grafik."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (
+    buat_editorial_metric_strip,
     buat_html_ringkasan_kalibrasi,
-    buat_strip_kpi,
     buat_tabel_html_publikasi,
     rapikan_html,
 )
@@ -25,30 +25,18 @@ def render_halaman_evaluasi(
     df_eval: pd.DataFrame | None,
     metadata: dict[str, Any] | None,
 ) -> None:
-    """Merender halaman Evaluasi Model pada 20% data uji murni (49,203 observasi)."""
+    """Merender halaman Evaluasi Model pada 49,203 observasi uji hold-out."""
     metrik = ambil_metrik_skrining_medis(df_eval, metadata)
     selisih_auc = metrik["auc_opt"] - metrik["auc_rf"]
 
     st.markdown(
-        buat_strip_kpi(
+        buat_editorial_metric_strip(
             [
+                ("AUC-ROC MLP Tuned", f"{metrik['auc']:.4f}", f"Selisih {selisih_auc:+.4f} vs Random Forest"),
+                ("PR-AUC Kelas Minoritas", f"{metrik['pr_auc']:.4f}", "Prevalensi positif uji 5.46%"),
+                ("Brier Score Kalibrasi", f"{metrik['brier']:.4f}", f"Random Forest di angka {metrik['brier_rf']:.4f}"),
                 (
-                    "AUC-ROC (MLP Tuned)",
-                    f"{metrik['auc']:.4f}",
-                    f"Selisih {selisih_auc:+.4f} vs Random Forest",
-                ),
-                (
-                    "PR-AUC (Kelas Minoritas)",
-                    f"{metrik['pr_auc']:.4f}",
-                    "Prevalensi positif uji 5.46%",
-                ),
-                (
-                    "Brier Score (Kalibrasi)",
-                    f"{metrik['brier']:.4f}",
-                    f"Random Forest: {metrik['brier_rf']:.4f}",
-                ),
-                (
-                    "Recall Skrining (t = 0.37)",
+                    "Recall Ambang 0.37",
                     f"{metrik['recall'] * 100:.2f}%",
                     f"{metrik['tp']:,} dari {metrik['tp'] + metrik['fn']:,} kasus terdeteksi",
                 ),
@@ -61,12 +49,10 @@ def render_halaman_evaluasi(
         st.markdown(
             rapikan_html(
                 """
-                <div class="cs-card-head">
-                  <div>
-                    <div class="cs-card-title">Perbandingan Evaluasi pada 20% Data Uji</div>
-                    <div class="cs-card-sub">
-                      Ambang batas berasal dari 5-Fold OOF CV data latih; baris disorot menunjukkan mode Skrining Medis (t = 0.37)
-                    </div>
+                <div class="cs-sec-head">
+                  <div class="cs-title">Perbandingan Evaluasi pada Data Uji Hold-out</div>
+                  <div class="cs-sub">
+                    Ambang batas diambil dari 5-Fold OOF CV data latih; baris yang disorot menandai mode Skrining Medis ambang 0.37
                   </div>
                 </div>
                 """
@@ -75,20 +61,11 @@ def render_halaman_evaluasi(
         )
         if df_eval is not None and len(df_eval) > 0:
             df_tampil = df_eval.rename(
-                columns={
-                    "Model_Skenario": "Skenario Model",
-                    "Brier_Score": "Brier Score",
-                }
+                columns={"Model_Skenario": "Skenario Model", "Brier_Score": "Brier Score"}
             )
             kolom_angka = [
-                "Threshold",
-                "Accuracy",
-                "Precision",
-                "Recall",
-                "F1-Score",
-                "AUC-ROC",
-                "PR-AUC",
-                "Brier Score",
+                "Threshold", "Accuracy", "Precision", "Recall",
+                "F1-Score", "AUC-ROC", "PR-AUC", "Brier Score",
             ]
             indeks_sorot = {
                 i
@@ -111,36 +88,32 @@ def render_halaman_evaluasi(
     with g1:
         with st.container(border=True):
             st.markdown(
-                '<div class="cs-card-title" style="margin-bottom:8px;">'
-                "Learning Curve MLP Tuned</div>",
+                '<div class="cs-title" style="margin-bottom:10px;">Learning Curve MLP Tuned</div>',
                 unsafe_allow_html=True,
             )
             tampilkan_gambar_aman(
                 FIGURES_DIR / "13_mlp_final_learning_curve.png",
-                "Kurva Focal Loss dan AUC-ROC pada split internal 90:10 dengan EarlyStopping.",
+                "Kurva Focal Loss dan AUC-ROC pada pembagian internal 90:10 dengan EarlyStopping.",
             )
     with g2:
         with st.container(border=True):
             st.markdown(
-                '<div class="cs-card-title" style="margin-bottom:8px;">'
-                "Kurva ROC dan Precision-Recall</div>",
+                '<div class="cs-title" style="margin-bottom:10px;">Kurva ROC dan Precision-Recall</div>',
                 unsafe_allow_html=True,
             )
             tampilkan_gambar_aman(
                 FIGURES_DIR / "14_final_roc_pr_curves.png",
-                "Daya diskriminasi global (ROC) dan kelas minoritas (PR) MLP Tuned vs Random Forest.",
+                "Daya diskriminasi global dan kinerja kelas minoritas antara MLP Tuned dan Random Forest.",
             )
 
     with st.container(border=True):
         st.markdown(
             rapikan_html(
                 """
-                <div class="cs-card-head">
-                  <div>
-                    <div class="cs-card-title">Confusion Matrix pada 3 Titik Operasi (49,203 Data Uji)</div>
-                    <div class="cs-card-sub">
-                      Perbandingan TN, FP, FN, dan TP pada ambang Optimal F1 (0.49), Skrining Medis (0.37), dan Random Forest (0.70)
-                    </div>
+                <div class="cs-sec-head">
+                  <div class="cs-title">Confusion Matrix pada Tiga Titik Operasi</div>
+                  <div class="cs-sub">
+                    Perbandingan TN, FP, FN, dan TP pada 49,203 data uji untuk ambang Optimal F1 0.49, Skrining Medis 0.37, dan Random Forest 0.70
                   </div>
                 </div>
                 """
@@ -149,7 +122,7 @@ def render_halaman_evaluasi(
         )
         tampilkan_gambar_aman(
             FIGURES_DIR / "15_final_confusion_matrices.png",
-            "Sensitivitas deteksi kasus positif (TP) terhadap alarm palsu (FP) pada 20% data uji.",
+            "Perbandingan sensitivitas deteksi kasus positif terhadap alarm positif semu pada 20 persen data uji.",
         )
 
     g3_kiri, g3_kanan = st.columns([0.95, 1.05], gap="medium")
@@ -158,12 +131,10 @@ def render_halaman_evaluasi(
             st.markdown(
                 rapikan_html(
                     """
-                    <div class="cs-card-head">
-                      <div>
-                        <div class="cs-card-title">Reliability Diagram (Kalibrasi Probabilitas)</div>
-                        <div class="cs-card-sub">
-                          Perbandingan kalibrasi MLP Tuned vs Random Forest pada 20% data uji
-                        </div>
+                    <div class="cs-sec-head">
+                      <div class="cs-title">Kurva Kalibrasi Probabilitas</div>
+                      <div class="cs-sub">
+                        Perbandingan kesesuaian probabilitas MLP Tuned dan Random Forest pada data uji
                       </div>
                     </div>
                     """

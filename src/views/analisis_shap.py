@@ -1,4 +1,4 @@
-"""Halaman 4: Analisis SHAP (peringkat global, beeswarm, penjelasan lokal, dan catatan klinis)."""
+"""Halaman 4: Analisis SHAP global, distribusi beeswarm, studi kasus, dan catatan klinis."""
 
 from __future__ import annotations
 
@@ -6,57 +6,47 @@ import html
 
 import streamlit as st
 
-from src.charts import WARNA_AKSEN, buat_html_shap_ranking_bars, rapikan_html
+from src.charts import WARNA_AKSEN, WARNA_PROTEKTIF, WARNA_TAUPE, buat_html_shap_bars, rapikan_html
 from src.layout import tampilkan_gambar_aman
 from src.predictor import FIGURES_DIR, muat_csv_evaluasi
 
 
-def buat_kartu_panduan_shap(
+def _kartu_panduan_shap(
     judul: str,
     cara_baca: str,
     temuan: list[tuple[str, str]],
     konteks: str,
-    legenda_items: list[tuple[str, str]] | None = None,
+    legenda: list[tuple[str, str]],
 ) -> str:
-    """Merender panel panduan baca dan 3 temuan utama di samping plot SHAP."""
     items_html = "".join(
-        '<li style="margin-bottom:6px;">'
-        f'<strong style="color:#09090B;">{html.escape(kepala)}:</strong> '
-        f"{html.escape(isi)}</li>"
-        for kepala, isi in temuan
+        f'<li style="margin-bottom:6px;"><strong style="color:#181615;">{html.escape(k)}:</strong> '
+        f"{html.escape(v)}</li>"
+        for k, v in temuan
     )
-    blok_legenda = ""
-    if legenda_items:
-        item_leg = "".join(
-            '<span style="display:inline-flex; align-items:center; gap:6px; font-weight:500;">'
-            f'<span style="width:10px; height:10px; border-radius:2px; background:{warna}; '
-            'display:inline-block; flex-shrink:0;"></span>'
-            f"<span>{html.escape(label)}</span></span>"
-            for warna, label in legenda_items
-        )
-        blok_legenda = (
-            '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; '
-            "padding:8px 12px; border-radius:6px; background:#FFFFFF; "
-            'border:1px solid #E4E4E7; font-size:11.5px; color:#52525B;">'
-            f"{item_leg}</div>"
-        )
+    legenda_html = "".join(
+        '<span style="display:inline-flex; align-items:center; gap:6px; font-weight:500;">'
+        f'<span style="width:9px; height:9px; border-radius:2px; background:{w}; display:inline-block;"></span>'
+        f"{html.escape(lbl)}</span>"
+        for w, lbl in legenda
+    )
     return rapikan_html(
         f"""
-        <div style="background:#F4F4F5; border:1px solid #E4E4E7; border-radius:8px;
-                    padding:16px 18px; display:flex; flex-direction:column; gap:12px;">
-          <div class="cs-card-title" style="font-size:14px;">{html.escape(judul)}</div>
-          <div style="font-size:12.5px; color:#52525B; line-height:1.55;">
-            <strong style="color:#09090B; display:block; margin-bottom:2px;">Cara Membaca Plot</strong>
+        <div class="cs-panel-muted" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="cs-title" style="font-size:16px;">{html.escape(judul)}</div>
+          <div>
+            <strong style="color:#181615; display:block; margin-bottom:2px;">Cara Membaca Plot</strong>
             {html.escape(cara_baca)}
           </div>
-          <div style="font-size:12.5px; color:#52525B; line-height:1.52;">
-            <strong style="color:#09090B; display:block; margin-bottom:4px;">3 Temuan Terkuat</strong>
-            <ul style="margin:0; padding-left:17px;">{items_html}</ul>
+          <div>
+            <strong style="color:#181615; display:block; margin-bottom:4px;">Tiga Temuan Terkuat</strong>
+            <ul style="margin:0; padding-left:18px;">{items_html}</ul>
           </div>
-          {blok_legenda}
-          <div style="padding:9px 11px; border-radius:6px; background:#FFFFFF;
-                      border:1px solid #E4E4E7; font-size:11.5px; color:#52525B; line-height:1.5;">
-            <strong style="color:#09090B;">Konteks Sampel:</strong> {html.escape(konteks)}
+          <div style="display:flex; flex-wrap:wrap; gap:10px 18px; padding:8px 12px;
+                      border-radius:6px; background:#FFFFFF; border:1px solid #DDD8CE; font-size:12.5px;">
+            {legenda_html}
+          </div>
+          <div style="font-size:12.5px; border-top:1px solid #DDD8CE; padding-top:8px;">
+            <strong style="color:#181615;">Konteks Sampel:</strong> {html.escape(konteks)}
           </div>
         </div>
         """
@@ -73,12 +63,10 @@ def render_halaman_shap() -> None:
         st.markdown(
             rapikan_html(
                 """
-                <div>
-                  <div class="cs-card-title" style="font-size:15.5px;">
-                    Peringkat Pengaruh Global Mean |SHAP|
-                  </div>
-                  <div class="cs-card-sub">
-                    Perbandingan bobot fitur utama MLP Tuned vs Random Forest pada 1.000 sampel uji
+                <div class="cs-sec-head" style="margin-bottom:4px;">
+                  <div class="cs-title">Peringkat Pengaruh Global Mean |SHAP|</div>
+                  <div class="cs-sub">
+                    Perbandingan bobot fitur utama MLP Tuned dan Random Forest pada 1.000 sampel uji
                   </div>
                 </div>
                 """
@@ -90,7 +78,7 @@ def render_halaman_shap() -> None:
             "Jumlah fitur ditampilkan",
             options=[10, 15, 30, 78],
             index=0,
-            format_func=lambda n: f"Top {n} Fitur" if n < 78 else "Semua (78 Fitur)",
+            format_func=lambda n: f"Top {n} Fitur" if n < 78 else "Seluruh 78 Fitur",
             label_visibility="collapsed",
             key="shap_jumlah_fitur",
         )
@@ -102,20 +90,16 @@ def render_halaman_shap() -> None:
                 st.markdown(
                     rapikan_html(
                         f"""
-                        <div class="cs-card-head">
-                          <div>
-                            <div class="cs-card-title">Top {jumlah_baris} Mean |SHAP|: MLP Tuned</div>
-                            <div class="cs-card-sub">GradientExplainer (200 latar latih, n=1.000 uji)</div>
-                          </div>
+                        <div class="cs-sec-head">
+                          <div class="cs-title">Top {jumlah_baris} MLP Tuned</div>
+                          <div class="cs-sub">GradientExplainer, 200 sampel latar latih dan 1.000 sampel uji</div>
                         </div>
                         """
                     ),
                     unsafe_allow_html=True,
                 )
                 st.markdown(
-                    buat_html_shap_ranking_bars(
-                        df_imp_mlp, warna_batang=WARNA_AKSEN, jumlah=jumlah_baris
-                    ),
+                    buat_html_shap_bars(df_imp_mlp, jumlah=jumlah_baris, warna_batang=WARNA_AKSEN),
                     unsafe_allow_html=True,
                 )
         with s2:
@@ -123,20 +107,16 @@ def render_halaman_shap() -> None:
                 st.markdown(
                     rapikan_html(
                         f"""
-                        <div class="cs-card-head">
-                          <div>
-                            <div class="cs-card-title">Top {jumlah_baris} Mean |SHAP|: Random Forest</div>
-                            <div class="cs-card-sub">TreeExplainer (n=1.000 sampel uji yang sama)</div>
-                          </div>
+                        <div class="cs-sec-head">
+                          <div class="cs-title">Top {jumlah_baris} Random Forest</div>
+                          <div class="cs-sub">TreeExplainer pada 1.000 sampel uji yang sama</div>
                         </div>
                         """
                     ),
                     unsafe_allow_html=True,
                 )
                 st.markdown(
-                    buat_html_shap_ranking_bars(
-                        df_imp_rf, warna_batang="#52525B", jumlah=jumlah_baris
-                    ),
+                    buat_html_shap_bars(df_imp_rf, jumlah=jumlah_baris, warna_batang=WARNA_TAUPE),
                     unsafe_allow_html=True,
                 )
     else:
@@ -146,11 +126,9 @@ def render_halaman_shap() -> None:
         st.markdown(
             rapikan_html(
                 """
-                <div class="cs-card-head">
-                  <div>
-                    <div class="cs-card-title">Validasi Konsistensi Faktor Risiko Antar-Algoritma</div>
-                    <div class="cs-card-sub">Perbandingan Top 15 Mean |SHAP| MLP Tuned vs Random Forest</div>
-                  </div>
+                <div class="cs-sec-head">
+                  <div class="cs-title">Konsistensi Faktor Risiko Antar-Algoritma</div>
+                  <div class="cs-sub">Perbandingan 15 fitur teratas MLP Tuned melawan Random Forest</div>
                 </div>
                 """
             ),
@@ -158,58 +136,42 @@ def render_halaman_shap() -> None:
         )
         tampilkan_gambar_aman(
             FIGURES_DIR / "19_shap_importance_comparison.png",
-            "Perbandingan Top 15 Mean |SHAP value| antara MLP Tuned dan Random Forest pada 1.000 sampel uji terstratifikasi.",
+            "Perbandingan 15 fitur teratas berdasarkan Mean |SHAP| antara MLP Tuned dan Random Forest.",
         )
 
     with st.container(border=True):
         st.markdown(
-            '<div class="cs-card-title" style="margin-bottom:8px;">'
-            "Distribusi Dampak Fitur (Beeswarm dan Penjelasan Lokal)</div>",
+            '<div class="cs-title" style="margin-bottom:10px;">Distribusi Dampak Fitur dan Studi Kasus Lokal</div>',
             unsafe_allow_html=True,
         )
         sub_b1, sub_b2, sub_b3 = st.tabs(
-            [
-                "Beeswarm: MLP Tuned",
-                "Beeswarm: Random Forest",
-                "Penjelasan SHAP Lokal",
-            ]
+            ["Beeswarm MLP Tuned", "Beeswarm Random Forest", "Studi Kasus Pasien Uji"]
         )
+        legenda_beeswarm = [(WARNA_AKSEN, "Nilai fitur tinggi atau Ya"), (WARNA_PROTEKTIF, "Nilai fitur rendah atau Tidak")]
+
         with sub_b1:
             p_kiri, p_kanan = st.columns([1.08, 1], gap="medium")
             with p_kiri:
                 tampilkan_gambar_aman(
                     FIGURES_DIR / "17_shap_beeswarm_mlp.png",
-                    "SHAP Beeswarm Summary Plot Top 15 Fitur: MLP Tuned (GradientExplainer, n=1.000).",
+                    "SHAP Beeswarm 15 fitur teratas untuk MLP Tuned menggunakan GradientExplainer pada 1.000 sampel.",
                 )
             with p_kanan:
                 st.markdown(
-                    buat_kartu_panduan_shap(
-                        judul="Panduan Beeswarm: MLP Tuned",
+                    _kartu_panduan_shap(
+                        judul="Panduan Beeswarm MLP Tuned",
                         cara_baca=(
-                            "Sumbu X menampilkan arah dampak SHAP terhadap skor risiko "
-                            "(kanan > 0 menaikkan risiko, kiri < 0 menurunkan risiko). "
-                            "Titik merah menandakan nilai fitur tinggi/aktif (Ya = 1) dan "
-                            "titik biru menandakan nilai rendah/tidak aktif (Tidak = 0)."
+                            "Sumbu mendatar menunjukkan arah dampak SHAP terhadap skor risiko: ke kanan "
+                            "menaikkan risiko dan ke kiri menurunkan risiko. Titik merah menandai nilai "
+                            "fitur aktif sedangkan titik biru menandai nilai tidak aktif."
                         ),
                         temuan=[
-                            (
-                                "Sex_Male (0.0255)",
-                                "Titik merah terkumpul di sisi kanan, menandakan profil laki-laki meningkatkan risiko dasar.",
-                            ),
-                            (
-                                "ChestScan_Yes (0.0250)",
-                                "Riwayat pemeriksaan CT/Chest Scan menjadi sinyal klinis terkuat kedua di kohort uji.",
-                            ),
-                            (
-                                "HadAngina_Yes (0.0218)",
-                                "Menghasilkan ekor SHAP positif terpanjang bagi responden dengan gejala koroner.",
-                            ),
+                            ("Sex_Male, 0.0255", "Titik aktif terkumpul di sisi kanan, menandakan profil laki-laki menaikkan risiko dasar."),
+                            ("ChestScan_Yes, 0.0250", "Riwayat pemindaian dada menjadi sinyal klinis terkuat kedua di kohort uji."),
+                            ("HadAngina_Yes, 0.0218", "Menghasilkan ekor SHAP positif terpanjang bagi responden dengan riwayat gejala koroner."),
                         ],
-                        konteks="Dihitung dengan GradientExplainer (200 sampel latar latih) pada n = 1.000 sampel uji.",
-                        legenda_items=[
-                            ("#9F1239", "Nilai Fitur Tinggi / Ya"),
-                            ("#0F766E", "Nilai Fitur Rendah / Tidak"),
-                        ],
+                        konteks="GradientExplainer dengan 200 sampel latar data latih pada 1.000 sampel uji.",
+                        legenda=legenda_beeswarm,
                     ),
                     unsafe_allow_html=True,
                 )
@@ -218,36 +180,24 @@ def render_halaman_shap() -> None:
             with p_kiri:
                 tampilkan_gambar_aman(
                     FIGURES_DIR / "18_shap_beeswarm_rf.png",
-                    "SHAP Beeswarm Summary Plot Top 15 Fitur: Random Forest (TreeExplainer, n=1.000).",
+                    "SHAP Beeswarm 15 fitur teratas untuk Random Forest menggunakan TreeExplainer pada 1.000 sampel.",
                 )
             with p_kanan:
                 st.markdown(
-                    buat_kartu_panduan_shap(
-                        judul="Panduan Beeswarm: Random Forest",
+                    _kartu_panduan_shap(
+                        judul="Panduan Beeswarm Random Forest",
                         cara_baca=(
-                            "Sumbu X menampilkan kontribusi eksak TreeExplainer terhadap probabilitas "
-                            "kelas positif. Pemisahan tegas antara titik merah dan biru menandakan "
-                            "aturan pemecahan pohon yang konsisten."
+                            "Sumbu mendatar menampilkan kontribusi eksak TreeExplainer terhadap probabilitas "
+                            "kelas positif. Pemisahan tegas antara sisi kiri dan kanan menandakan aturan "
+                            "pemecahan pohon yang konsisten."
                         ),
                         temuan=[
-                            (
-                                "HadAngina_Yes (0.1101)",
-                                "Prediktor nomor satu dengan lonjakan risiko positif paling dominan.",
-                            ),
-                            (
-                                "ChestScan_Yes (0.0643)",
-                                "Mengonfirmasi temuan MLP bahwa riwayat pemindaian dada adalah indikator kunci.",
-                            ),
-                            (
-                                "RemovedTeeth_None (0.0404) & Sex_Male (0.0297)",
-                                "Kesehatan gigi utuh menekan risiko ke kiri, sementara faktor demografi tetap di Top 6.",
-                            ),
+                            ("HadAngina_Yes, 0.1101", "Prediktor nomor satu dengan lonjakan risiko positif paling dominan."),
+                            ("ChestScan_Yes, 0.0643", "Mengonfirmasi temuan MLP bahwa riwayat pemindaian dada merupakan indikator kunci."),
+                            ("RemovedTeeth_None & Sex_Male", "Gigi utuh menahan risiko ke kiri, sementara faktor demografi tetap di enam besar."),
                         ],
-                        konteks="Dievaluasi pada n = 1.000 sampel uji yang sama dengan MLP Tuned.",
-                        legenda_items=[
-                            ("#9F1239", "Nilai Fitur Tinggi / Ya"),
-                            ("#0F766E", "Nilai Fitur Rendah / Tidak"),
-                        ],
+                        konteks="Dievaluasi pada 1.000 sampel uji yang sama dengan MLP Tuned.",
+                        legenda=legenda_beeswarm,
                     ),
                     unsafe_allow_html=True,
                 )
@@ -256,35 +206,23 @@ def render_halaman_shap() -> None:
             with p_kiri:
                 tampilkan_gambar_aman(
                     FIGURES_DIR / "20_shap_local_explanations.png",
-                    "Kontribusi SHAP lokal Top 10: Pasien Risiko Tinggi (TP #44917) vs Risiko Rendah (TN #22440).",
+                    "Kontribusi SHAP lokal sepuluh fitur teratas pada satu kasus risiko tinggi TP #44917 dan satu kasus risiko rendah TN #22440.",
                 )
             with p_kanan:
                 st.markdown(
-                    buat_kartu_panduan_shap(
-                        judul="Panduan Penjelasan Lokal (Data Uji)",
+                    _kartu_panduan_shap(
+                        judul="Panduan Penjelasan Lokal",
                         cara_baca=(
-                            "Batang merah ke kanan menambah skor risiko individu, sedangkan "
-                            "batang ke kiri bertindak sebagai faktor protektif yang menahan skor."
+                            "Batang ke kanan menambah skor risiko individu, sedangkan batang ke kiri "
+                            "bekerja sebagai faktor protektif yang menahan skor tetap rendah."
                         ),
                         temuan=[
-                            (
-                                "Risiko Tinggi (TP #44917)",
-                                "Kombinasi HadAngina, HadStroke, ChestScan, dan GeneralHealth Poor mendorong skor melewati ambang 0.49.",
-                            ),
-                            (
-                                "Risiko Rendah (TN #22440)",
-                                "Usia 30-34 tahun, GeneralHealth Excellent, dan ketiadaan riwayat angina menahan skor di bawah 0.37.",
-                            ),
-                            (
-                                "Kesesuaian Klinis",
-                                "Arah kontribusi tiap fitur selaras dengan kondisi kesehatan aktual responden.",
-                            ),
+                            ("Kasus Risiko Tinggi, TP #44917", "Kombinasi HadAngina, HadStroke, ChestScan, dan kesehatan umum buruk mendorong skor melewati ambang 0.49."),
+                            ("Kasus Risiko Rendah, TN #22440", "Usia 30-34 tahun, kesehatan umum sangat baik, dan tidak ada riwayat angina menahan skor di bawah 0.37."),
+                            ("Kesesuaian Klinis", "Arah kontribusi setiap indikator selaras dengan kondisi kesehatan aktual responden."),
                         ],
-                        konteks="Dua sampel nyata dari 20% data uji hold-out pada MLP Tuned.",
-                        legenda_items=[
-                            ("#9F1239", "Menaikkan Risiko (+)"),
-                            ("#0F766E", "Menurunkan Risiko (-)"),
-                        ],
+                        konteks="Dua sampel nyata dari 20 persen data uji hold-out pada MLP Tuned.",
+                        legenda=[(WARNA_AKSEN, "Menaikkan risiko"), (WARNA_PROTEKTIF, "Menurunkan risiko")],
                     ),
                     unsafe_allow_html=True,
                 )
@@ -292,45 +230,36 @@ def render_halaman_shap() -> None:
     st.markdown(
         rapikan_html(
             """
-            <div class="cs-card">
-              <div class="cs-card-title" style="margin-bottom:12px;">
-                Catatan Klinis dan Metodologis
+            <div class="cs-surface">
+              <div class="cs-sec-head">
+                <div class="cs-title">Catatan Klinis dan Metodologis</div>
               </div>
-              <div class="cs-notes-grid">
-                <div style="padding:14px 16px; border-radius:8px; background:#F4F4F5;
-                            border:1px solid #E4E4E7;">
-                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
-                              font-weight:600; color:#09090B; margin-bottom:6px;">
-                    Konsistensi Prediktor Kardiovaskular Utama
-                  </div>
-                  Baik MLP Tuned maupun Random Forest secara konsisten menempatkan indikator
-                  klinis inti (<code>HadAngina</code>, <code>ChestScan</code>,
-                  <code>Sex_Male</code>, <code>RemovedTeeth</code>,
-                  <code>GeneralHealth</code>, <code>AgeCategory</code>, dan
-                  <code>HadStroke</code>) sebagai kontributor paling dominan terhadap prediksi
-                  risiko serangan jantung.
+              <div class="cs-grid-3">
+                <div class="cs-panel-muted">
+                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                    Konsistensi Prediktor Utama
+                  </strong>
+                  MLP Tuned dan Random Forest sama-sama menempatkan <code>HadAngina</code>,
+                  <code>ChestScan</code>, <code>Sex_Male</code>, <code>RemovedTeeth</code>,
+                  <code>GeneralHealth</code>, <code>AgeCategory</code>, dan <code>HadStroke</code>
+                  sebagai pendorong utama risiko serangan jantung.
                 </div>
-                <div style="padding:14px 16px; border-radius:8px; background:#F4F4F5;
-                            border:1px solid #E4E4E7;">
-                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
-                              font-weight:600; color:#09090B; margin-bottom:6px;">
-                    Reverse Causality pada AlcoholDrinkers
-                  </div>
-                  Pada data survei potong lintang (<em>cross-sectional</em>) CDC BRFSS 2022,
-                  fitur <code>AlcoholDrinkers</code> tampak sedikit menurunkan skor risiko.
-                  Fenomena ini adalah <em>sick-quitter effect</em> (pasien jantung cenderung
-                  berhenti minum alkohol setelah didiagnosis), bukan efek protektif medis.
+                <div class="cs-panel-muted">
+                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                    Reverse Causality pada Alkohol
+                  </strong>
+                  Pada survei potong lintang CDC BRFSS 2022, <code>AlcoholDrinkers</code> tampak
+                  sedikit menurunkan skor risiko. Pola ini merupakan <em>sick-quitter effect</em>
+                  karena pasien jantung cenderung berhenti minum alkohol setelah didiagnosis, bukan
+                  efek protektif medis.
                 </div>
-                <div style="padding:14px 16px; border-radius:8px; background:#F4F4F5;
-                            border:1px solid #E4E4E7;">
-                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
-                              font-weight:600; color:#09090B; margin-bottom:6px;">
-                    Potensi Post-Event / Proxy Predictors
-                  </div>
-                  Pada data survei potong lintang CDC BRFSS 2022, tingginya pengaruh
-                  <code>HadAngina</code> dan <code>ChestScan</code> sebagian mencerminkan
-                  gejala atau pemeriksaan yang dilakukan bersamaan maupun setelah kejadian
-                  kardiovaskular (<em>post-event bias</em>), bukan semata prediktor prospektif.
+                <div class="cs-panel-muted">
+                  <strong style="color:#181615; display:block; margin-bottom:4px;">
+                    Potensi Post-Event Bias
+                  </strong>
+                  Besarnya pengaruh <code>HadAngina</code> dan <code>ChestScan</code> sebagian
+                  mencerminkan gejala atau pemeriksaan yang muncul bersamaan maupun sesudah kejadian
+                  kardiovaskular, bukan semata prediktor sebelum kejadian.
                 </div>
               </div>
             </div>
