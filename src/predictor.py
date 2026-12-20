@@ -149,7 +149,7 @@ def petakan_zona_risiko(
         return {
             "label": "Risiko Rendah",
             "kode": "rendah",
-            "warna_teks": "#059669",
+            "warna_teks": "#065F46",
             "warna_latar": "#ECFDF5",
             "warna_border": "#A7F3D0",
             "threshold_sedang": threshold_sedang,
@@ -164,13 +164,13 @@ def petakan_zona_risiko(
         return {
             "label": "Risiko Sedang",
             "kode": "sedang",
-            "warna_teks": "#D97706",
+            "warna_teks": "#92400E",
             "warna_latar": "#FFFBEB",
             "warna_border": "#FDE68A",
             "threshold_sedang": threshold_sedang,
             "threshold_tinggi": threshold_tinggi,
             "rekomendasi": (
-                f"Profil Anda masuk zona skrining medis ({threshold_sedang:.2f} – "
+                f"Profil Anda masuk zona skrining medis ({threshold_sedang:.2f} sampai "
                 f"<{threshold_tinggi:.2f}; Recall uji 76.11%). "
                 "Disarankan evaluasi berkala dan pengendalian faktor risiko "
                 "yang dapat dimodifikasi."
@@ -179,7 +179,7 @@ def petakan_zona_risiko(
     return {
         "label": "Risiko Tinggi",
         "kode": "tinggi",
-        "warna_teks": "#DC2626",
+        "warna_teks": "#991B1B",
         "warna_latar": "#FEF2F2",
         "warna_border": "#FECACA",
         "threshold_sedang": threshold_sedang,

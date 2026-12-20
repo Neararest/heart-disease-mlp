@@ -1,4 +1,4 @@
-"""Halaman 5: Panduan & Etika — Spesifikasi Metodologi, Ambang OOF, & Disclaimer."""
+"""Halaman 5: Panduan & Etika (spesifikasi metodologi, ambang OOF, privasi, dan batasan)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from src.charts import rapikan_html
 
 
 def render_halaman_panduan(metadata: dict[str, Any] | None) -> None:
-    """Halaman 5: Satu CSS Grid Murni 2x2 Sejajar Piksel-demi-Piksel."""
+    """Merender halaman Panduan & Etika dalam grid 2x2 yang responsif."""
     primary = (metadata or {}).get("primary_model", {})
     cfg = primary.get("config", {})
     n_params = int(primary.get("n_params", 14209))
@@ -28,100 +28,77 @@ def render_halaman_panduan(metadata: dict[str, Any] | None) -> None:
     st.markdown(
         rapikan_html(
             f"""
-            <div class="panduan-grid">
-              <div class="panduan-card">
-                <div class="card-header-clean" style="margin-bottom:14px;">
-                  <div class="card-title">Spesifikasi Model dan Metodologi</div>
-                  <span class="pill-meta">Terkunci NB 04</span>
-                </div>
-                <div style="display:flex; flex-direction:column; flex:1;
-                            justify-content:space-between; gap:10px; font-size:13px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;
-                              flex-wrap:wrap; gap:8px 12px; padding:11px 13px; border-radius:8px;
-                              background:#F8FAFC; border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <span style="color:#64748B;">Arsitektur Utama</span>
-                    <span class="num-val" style="font-weight:600; color:#0F172A; text-align:right;">
+            <div class="cs-guide-grid">
+              <div class="cs-guide-card">
+                <div class="cs-card-title">Spesifikasi Model dan Metodologi</div>
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;
+                              gap:12px; padding:10px 12px; border-radius:8px;
+                              background:#F4F4F5; border:1px solid #E4E4E7;">
+                    <span style="color:#52525B; flex-shrink:0;">Arsitektur Utama</span>
+                    <span class="num-val" style="font-weight:600; color:#09090B; text-align:right;">
                       {html.escape(arsitektur_txt)}
                     </span>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center;
-                              flex-wrap:wrap; gap:8px 12px; padding:11px 13px; border-radius:8px;
-                              background:#F8FAFC; border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <span style="color:#64748B;">Fungsi Loss &amp; Imbalance</span>
-                    <span class="num-val" style="font-weight:600; color:#0F172A; text-align:right;">
-                      Focal Loss (&alpha;=0.75, &gamma;=2.0) &middot; Tanpa SMOTE
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;
+                              gap:12px; padding:10px 12px; border-radius:8px;
+                              background:#F4F4F5; border:1px solid #E4E4E7;">
+                    <span style="color:#52525B; flex-shrink:0;">Loss dan Imbalance</span>
+                    <span class="num-val" style="font-weight:600; color:#09090B; text-align:right;">
+                      Focal Loss (a=0.75, g=2.0), tanpa SMOTE
                     </span>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center;
-                              flex-wrap:wrap; gap:8px 12px; padding:11px 13px; border-radius:8px;
-                              background:#F8FAFC; border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <span style="color:#64748B;">Dimensi Fitur</span>
-                    <span class="num-val" style="font-weight:600; color:#0F172A; text-align:right;">
-                      38 fitur mentah &rarr; 78 encoded (CDC BRFSS 2022)
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;
+                              gap:12px; padding:10px 12px; border-radius:8px;
+                              background:#F4F4F5; border:1px solid #E4E4E7;">
+                    <span style="color:#52525B; flex-shrink:0;">Dimensi Fitur</span>
+                    <span class="num-val" style="font-weight:600; color:#09090B; text-align:right;">
+                      38 mentah ke 78 encoded (tanpa State)
                     </span>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center;
-                              flex-wrap:wrap; gap:8px 12px; padding:11px 13px; border-radius:8px;
-                              background:#F8FAFC; border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <span style="color:#64748B;">Data Uji &amp; Parameter</span>
-                    <span class="num-val" style="font-weight:600; color:#0F172A; text-align:right;">
-                      49,203 uji murni &middot; {n_params:,} param (AdamW)
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;
+                              gap:12px; padding:10px 12px; border-radius:8px;
+                              background:#F4F4F5; border:1px solid #E4E4E7;">
+                    <span style="color:#52525B; flex-shrink:0;">Data Uji dan Parameter</span>
+                    <span class="num-val" style="font-weight:600; color:#09090B; text-align:right;">
+                      49,203 uji murni, {n_params:,} param (AdamW)
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div class="panduan-card">
-                <div class="card-header-clean" style="margin-bottom:14px;">
-                  <div class="card-title">Panduan 3 Zona Skor Risiko (Ambang OOF)</div>
-                  <span class="pill-meta">{thr_sedang:.2f} / {thr_tinggi:.2f}</span>
-                </div>
-                <div style="display:flex; flex-direction:column; flex:1;
-                            justify-content:space-between; gap:10px; font-size:12.5px;">
-                  <div style="padding:10px 13px; border-radius:10px; background:#F8FAFC;
-                              border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;
-                                gap:8px; margin-bottom:3px;">
-                      <span style="display:inline-flex; align-items:center; gap:7px;
-                                   font-weight:600; color:#0F172A;">
-                        <span style="width:6px; height:6px; border-radius:9999px; background:#059669; flex-shrink:0;"></span>
-                        <span>Risiko Rendah</span>
-                      </span>
-                      <span class="num-val" style="font-weight:600; color:#0F172A; white-space:nowrap;">&lt; {thr_sedang:.2f}</span>
+              <div class="cs-guide-card">
+                <div class="cs-card-title">Panduan 3 Zona Skor Risiko (Ambang OOF)</div>
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+                  <div style="padding:10px 12px; border-radius:8px; background:#ECFDF5;
+                              border:1px solid #A7F3D0;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;">
+                      <span style="font-weight:600; color:#065F46;">Risiko Rendah</span>
+                      <span class="num-val" style="font-weight:600; color:#065F46;">&lt; {thr_sedang:.2f}</span>
                     </div>
-                    <div style="color:#475569; line-height:1.45;">
+                    <div style="color:#065F46; line-height:1.45;">
                       Indikasi risiko rendah. Pertahankan pola hidup sehat, aktivitas fisik
                       teratur, dan pemeriksaan preventif berkala.
                     </div>
                   </div>
-                  <div style="padding:10px 13px; border-radius:10px; background:#F8FAFC;
-                              border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;
-                                gap:8px; margin-bottom:3px;">
-                      <span style="display:inline-flex; align-items:center; gap:7px;
-                                   font-weight:600; color:#0F172A;">
-                        <span style="width:6px; height:6px; border-radius:9999px; background:#D97706; flex-shrink:0;"></span>
-                        <span>Risiko Sedang (Skrining Medis)</span>
-                      </span>
-                      <span class="num-val" style="font-weight:600; color:#0F172A; white-space:nowrap;">{thr_sedang:.2f} – &lt; {thr_tinggi:.2f}</span>
+                  <div style="padding:10px 12px; border-radius:8px; background:#FFFBEB;
+                              border:1px solid #FDE68A;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;">
+                      <span style="font-weight:600; color:#92400E;">Risiko Sedang (Skrining Medis)</span>
+                      <span class="num-val" style="font-weight:600; color:#92400E;">{thr_sedang:.2f} sampai &lt;{thr_tinggi:.2f}</span>
                     </div>
-                    <div style="color:#475569; line-height:1.45;">
+                    <div style="color:#92400E; line-height:1.45;">
                       Zona sensitivitas skrining tinggi (Recall uji 76.11%). Evaluasi faktor
                       risiko yang dapat dimodifikasi dan jadwalkan cek medis.
                     </div>
                   </div>
-                  <div style="padding:10px 13px; border-radius:10px; background:#F8FAFC;
-                              border:1px solid #E2E8F0; word-wrap:break-word;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;
-                                gap:8px; margin-bottom:3px;">
-                      <span style="display:inline-flex; align-items:center; gap:7px;
-                                   font-weight:600; color:#0F172A;">
-                        <span style="width:6px; height:6px; border-radius:9999px; background:#DC2626; flex-shrink:0;"></span>
-                        <span>Risiko Tinggi (Optimal F1)</span>
-                      </span>
-                      <span class="num-val" style="font-weight:600; color:#0F172A; white-space:nowrap;">&gt;= {thr_tinggi:.2f}</span>
+                  <div style="padding:10px 12px; border-radius:8px; background:#FEF2F2;
+                              border:1px solid #FECACA;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;">
+                      <span style="font-weight:600; color:#991B1B;">Risiko Tinggi (Optimal F1)</span>
+                      <span class="num-val" style="font-weight:600; color:#991B1B;">&gt;= {thr_tinggi:.2f}</span>
                     </div>
-                    <div style="color:#475569; line-height:1.45;">
+                    <div style="color:#991B1B; line-height:1.45;">
                       Melampaui ambang optimal F1 OOF. Prioritaskan konsultasi langsung dengan
                       dokter atau fasilitas layanan kesehatan.
                     </div>
@@ -129,71 +106,56 @@ def render_halaman_panduan(metadata: dict[str, Any] | None) -> None:
                 </div>
               </div>
 
-              <div class="panduan-card">
-                <div class="card-header-clean" style="margin-bottom:14px;">
-                  <div class="card-title">Interpretabilitas SHAP dan Catatan Metodologis</div>
-                  <span class="pill-meta">Explainable AI</span>
+              <div class="cs-guide-card">
+                <div class="cs-card-title">Interpretabilitas SHAP dan Catatan Metodologis</div>
+                <p style="font-size:12.5px; color:#52525B; line-height:1.58; margin:0;">
+                  Penjelasan memakai <strong style="color:#09090B;">GradientExplainer</strong>
+                  dengan <span class="num-val" style="color:#09090B; font-weight:600;">200</span>
+                  sampel latar data latih untuk analisis global dan
+                  <span class="num-val" style="color:#09090B; font-weight:600;">100</span>
+                  sampel latar untuk inferensi lokal aplikasi web dengan agregasi aditif dari
+                  <span class="num-val" style="color:#09090B; font-weight:600;">78</span> ke
+                  <span class="num-val" style="color:#09090B; font-weight:600;">38</span> fitur asli.
+                </p>
+                <div style="padding:10px 12px; border-radius:8px; background:#F4F4F5;
+                            border:1px solid #E4E4E7; font-size:12px; color:#52525B; line-height:1.52;">
+                  <strong style="color:#09090B;">Reverse Causality:</strong> Pada data survei
+                  potong lintang, <code>AlcoholDrinkers</code> dapat bernilai SHAP negatif akibat
+                  <em>sick-quitter effect</em> (pasien berhenti minum alkohol setelah didiagnosis),
+                  bukan efek protektif medis.
                 </div>
-                <div style="display:flex; flex-direction:column; flex:1;
-                            justify-content:space-between; gap:10px;">
-                  <p style="font-size:12.5px; color:#475569; line-height:1.58; margin:0;">
-                    Penjelasan berbasis <strong style="color:#0F172A;">GradientExplainer</strong>
-                    menggunakan <span class="num-val" style="color:#0F172A; font-weight:600;">200</span>
-                    sampel latar data latih untuk evaluasi global <em>offline</em> (Notebook 04 /
-                    halaman <em>Analisis SHAP</em>), sedangkan inferensi lokal <em>real-time</em> di
-                    aplikasi web memakai <span class="num-val" style="color:#0F172A; font-weight:600;">100</span>
-                    sampel latar (<code>shap_background.npy</code>) dengan agregasi aditif dari
-                    <span class="num-val" style="color:#0F172A; font-weight:600;">78</span> ke
-                    <span class="num-val" style="color:#0F172A; font-weight:600;">38</span> fitur asli.
-                  </p>
-                  <div style="padding:10px 13px; border-radius:10px; background:#F8FAFC;
-                              border:1px solid #E2E8F0; font-size:12px; color:#475569;
-                              line-height:1.52; word-wrap:break-word;">
-                    <strong style="color:#0F172A;">Reverse Causality:</strong> Pada data survei
-                    potong lintang (<em>cross-sectional</em>), <code>AlcoholDrinkers</code> dapat
-                    bernilai SHAP negatif akibat <em>sick-quitter effect</em> (pasien berhenti minum
-                    alkohol setelah didiagnosis), bukan efek protektif medis.
-                  </div>
-                  <div style="padding:10px 13px; border-radius:10px; background:#F8FAFC;
-                              border:1px solid #E2E8F0; font-size:12px; color:#475569;
-                              line-height:1.52; word-wrap:break-word;">
-                    <strong style="color:#0F172A;">Post-Event Bias:</strong> Tingginya kontribusi
-                    <code>HadAngina</code> dan <code>ChestScan</code> sebagian dapat mencerminkan
-                    gejala atau pemeriksaan yang terjadi bersamaan/setelah serangan jantung, bukan
-                    semata prediktor kausal prospektif.
-                  </div>
+                <div style="padding:10px 12px; border-radius:8px; background:#F4F4F5;
+                            border:1px solid #E4E4E7; font-size:12px; color:#52525B; line-height:1.52;">
+                  <strong style="color:#09090B;">Post-Event Bias:</strong> Tingginya kontribusi
+                  <code>HadAngina</code> dan <code>ChestScan</code> sebagian mencerminkan gejala
+                  atau pemeriksaan yang terjadi bersamaan maupun setelah serangan jantung.
                 </div>
               </div>
 
-              <div class="panduan-card">
-                <div class="card-header-clean" style="margin-bottom:14px;">
-                  <div class="card-title">Disclaimer Medis, Privasi, dan Batasan Populasi</div>
-                  <span class="pill-meta">Etika Klinis</span>
-                </div>
-                <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#475569;
-                           line-height:1.58; word-wrap:break-word; display:flex;
-                           flex-direction:column; flex:1; justify-content:space-between; gap:8px;">
+              <div class="cs-guide-card">
+                <div class="cs-card-title">Disclaimer Medis, Privasi, dan Batasan Populasi</div>
+                <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#52525B;
+                           line-height:1.58; display:flex; flex-direction:column; gap:8px;">
                   <li>
-                    <strong style="color:#0F172A;">Bukan Diagnosis Dokter:</strong> CardiovascularScreen
-                    berfungsi sebagai alat bantu skrining awal dan edukasi faktor risiko, bukan
-                    pengganti pemeriksaan klinis tenaga medis profesional.
+                    <strong style="color:#09090B;">Bukan Diagnosis Dokter:</strong> CardiovascularScreen
+                    adalah alat bantu skrining awal dan edukasi faktor risiko, bukan pengganti
+                    pemeriksaan klinis tenaga medis profesional.
                   </li>
                   <li>
-                    <strong style="color:#0F172A;">Interpretasi Skor Focal Loss:</strong> Skor keluaran
-                    model merupakan indeks risiko relatif yang dioptimalkan untuk pemeringkatan dan
-                    pemisahan ambang OOF (<span class="num-val" style="color:#0F172A; font-weight:600;">{thr_sedang:.2f} / {thr_tinggi:.2f}</span>),
-                    bukan probabilitas absolut kejadian klinis (selaras dengan <em>Reliability Diagram</em>).
+                    <strong style="color:#09090B;">Interpretasi Skor Focal Loss:</strong> Keluaran
+                    model merupakan indeks risiko relatif terhadap ambang OOF
+                    (<span class="num-val" style="color:#09090B; font-weight:600;">{thr_sedang:.2f} / {thr_tinggi:.2f}</span>),
+                    bukan probabilitas absolut kejadian klinis.
                   </li>
                   <li>
-                    <strong style="color:#0F172A;">Privasi Data Pasien:</strong> Seluruh isian
-                    formulir dan riwayat skrining hanya disimpan sementara pada sesi lokal
-                    browser (memori <code>session_state</code>) dan tidak pernah dikirim ke
-                    database atau server eksternal.
+                    <strong style="color:#09090B;">Privasi Data Pasien:</strong> Isian formulir
+                    dan riwayat skrining hanya disimpan sementara pada sesi lokal browser
+                    (<code>session_state</code>) dan tidak dikirim ke server eksternal.
                   </li>
                   <li>
-                    <strong style="color:#0F172A;">Batasan Populasi:</strong> Model dilatih
-                    menggunakan data survei AS (CDC BRFSS 2022), sehingga perbedaan profil
-                    demografi dapat memengaruhi kalibrasi absolut skor pada populasi Indonesia.
+                    <strong style="color:#09090B;">Batasan Populasi:</strong> Model dilatih pada
+                    data survei AS (CDC BRFSS 2022), sehingga perbedaan profil demografi dapat
+                    memengaruhi kalibrasi skor pada populasi Indonesia.
                   </li>
                 </ul>
               </div>

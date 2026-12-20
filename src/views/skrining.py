@@ -1,4 +1,4 @@
-"""Halaman 2: Skrining Pasien — Formulir 38 Fitur CDC 2022 & Kontribusi SHAP Lokal."""
+"""Halaman 2: Skrining Pasien (formulir 38 fitur CDC 2022 dan kontribusi SHAP lokal)."""
 
 from __future__ import annotations
 
@@ -34,14 +34,14 @@ from src.state import (
 
 
 def _format_label_opsi_form(nama_kolom: str, kode: str) -> str:
-    """Mengubah kode CDC 2022 menjadi label Indonesia yang jelas di dalam form."""
+    """Mengubah kode CDC 2022 menjadi label Indonesia yang jelas di formulir."""
     if nama_kolom == "HadDiabetes" and kode == OPSI_DIABETES_HAMIL:
-        return "Ya, hanya saat kehamilan (khusus perempuan)"
+        return "Ya, hanya saat kehamilan (perempuan)"
     return ambil_label_opsi(nama_kolom, kode)
 
 
 def render_selectbox_kategorikal(nama_kolom: str) -> None:
-    """Merender dropdown berlabel Indonesia yang menyimpan kode string CDC 2022."""
+    """Merender dropdown berlabel Indonesia yang menyimpan kode CDC 2022."""
     opsi = OPSI_KATEGORIKAL[nama_kolom]
     daftar_kode = [kode for kode, _ in opsi]
     st.selectbox(
@@ -52,42 +52,37 @@ def render_selectbox_kategorikal(nama_kolom: str) -> None:
     )
 
 
+def _render_grid_kategorikal_2_kolom(daftar_fitur: list[str]) -> None:
+    """Merender daftar fitur kategorikal dalam grid 2 kolom agar teks opsi tidak terpotong."""
+    for idx in range(0, len(daftar_fitur), 2):
+        baris = daftar_fitur[idx : idx + 2]
+        kolom_ui = st.columns(2, gap="medium")
+        for kol_ui, nama_fitur in zip(kolom_ui, baris, strict=False):
+            with kol_ui:
+                render_selectbox_kategorikal(nama_fitur)
+
+
 def render_halaman_skrining(
     bundel_model: dict[str, Any] | None,
     error_model: str | None,
     metadata: dict[str, Any] | None,
 ) -> None:
-    """Halaman 2: Formulir 38 Fitur (st.form tanpa rerun parsial) & Panel Hasil SHAP."""
+    """Merender formulir 38 fitur klinis dan panel hasil skor risiko serta SHAP lokal."""
     diabetes_disesuaikan = sinkronkan_widget_formulir()
-    col_form, col_hasil = st.columns([1.35, 1], gap="small")
+    col_form, col_hasil = st.columns([1.3, 1], gap="medium")
 
     with col_form:
         with st.form("form_skrining_pasien", border=False):
-            # Bagian A — Data Fisik & Demografi
             with st.container(border=True):
                 st.markdown(
-                    rapikan_html(
-                        """
-                        <div class="card-header-clean" style="margin-bottom:4px;">
-                          <div class="card-title" style="font-size:14.5px;">
-                            Data Fisik dan Demografi
-                          </div>
-                          <span class="pill-meta">Antropometri</span>
-                        </div>
-                        """
-                    ),
+                    '<div class="cs-card-title" style="margin-bottom:8px;">'
+                    "Data Fisik dan Demografi</div>",
                     unsafe_allow_html=True,
                 )
-                c_a1, c_a2, c_a3 = st.columns(3, gap="small")
-                with c_a1:
+                c1, c2 = st.columns(2, gap="medium")
+                with c1:
                     render_selectbox_kategorikal("Sex")
-                with c_a2:
-                    render_selectbox_kategorikal("AgeCategory")
-                with c_a3:
                     render_selectbox_kategorikal("RaceEthnicityCategory")
-
-                c_fisik1, c_fisik2 = st.columns(2, gap="small")
-                with c_fisik1:
                     st.number_input(
                         "Tinggi Badan (cm)",
                         min_value=100.0,
@@ -96,7 +91,9 @@ def render_halaman_skrining(
                         format="%.1f",
                         key="input_tinggi_cm",
                     )
-                with c_fisik2:
+                with c2:
+                    render_selectbox_kategorikal("AgeCategory")
+                    render_selectbox_kategorikal("GeneralHealth")
                     st.number_input(
                         "Berat Badan (kg)",
                         min_value=30.0,
@@ -108,9 +105,7 @@ def render_halaman_skrining(
 
                 data_form_aktif = st.session_state["data_formulir"]
                 tinggi_aktif = float(
-                    st.session_state.get(
-                        "input_tinggi_cm", data_form_aktif["tinggi_cm"]
-                    )
+                    st.session_state.get("input_tinggi_cm", data_form_aktif["tinggi_cm"])
                 )
                 berat_aktif = float(
                     st.session_state.get("input_berat_kg", data_form_aktif["berat_kg"])
@@ -119,15 +114,10 @@ def render_halaman_skrining(
                 st.markdown(
                     rapikan_html(
                         f"""
-                        <div class="bmi-banner">
-                          <div>
-                            <div style="font-weight:500;">Indeks Massa Tubuh (BMI) Profil Aktif</div>
-                            <div style="font-size:11.5px; color:#64748B; margin-top:2px;">
-                              BMI dihitung otomatis saat analisis dijalankan
-                            </div>
-                          </div>
-                          <span class="num-val" style="color:#0F172A; font-weight:600; font-size:13px; white-space:nowrap;">
-                            {bmi_live:.2f} kg/m&sup2; &middot; {html.escape(kat_bmi_live)}
+                        <div class="cs-bmi-bar">
+                          <span>Indeks Massa Tubuh (BMI)</span>
+                          <span class="num-val" style="color:#09090B; font-weight:600;">
+                            {bmi_live:.2f} kg/m&sup2; ({html.escape(kat_bmi_live)})
                           </span>
                         </div>
                         """
@@ -135,29 +125,21 @@ def render_halaman_skrining(
                     unsafe_allow_html=True,
                 )
 
-                # Baris 1 terpisah: GeneralHealth & SleepHours (jarak medium agar lega)
-                c_b1_kiri, c_b1_kanan = st.columns(2, gap="medium")
-                with c_b1_kiri:
-                    render_selectbox_kategorikal("GeneralHealth")
-                with c_b1_kanan:
-                    with st.container(key="slider_tidur_align"):
-                        st.slider(
-                            LABEL_FITUR_ID["SleepHours"],
-                            min_value=1,
-                            max_value=24,
-                            key="input_SleepHours",
-                        )
-
-                # Baris 2 terpisah: PhysicalHealthDays & MentalHealthDays (jarak medium agar angka 30 & 0 terpisah)
-                c_b2_kiri, c_b2_kanan = st.columns(2, gap="medium")
-                with c_b2_kiri:
+                st.slider(
+                    LABEL_FITUR_ID["SleepHours"],
+                    min_value=1,
+                    max_value=24,
+                    key="input_SleepHours",
+                )
+                cs1, cs2 = st.columns(2, gap="medium")
+                with cs1:
                     st.slider(
                         LABEL_FITUR_ID["PhysicalHealthDays"],
                         min_value=0,
                         max_value=30,
                         key="input_PhysicalHealthDays",
                     )
-                with c_b2_kanan:
+                with cs2:
                     st.slider(
                         LABEL_FITUR_ID["MentalHealthDays"],
                         min_value=0,
@@ -165,66 +147,37 @@ def render_halaman_skrining(
                         key="input_MentalHealthDays",
                     )
 
-            # Bagian B — Riwayat Medis & Pemeriksaan Utama
             with st.container(border=True):
                 st.markdown(
-                    rapikan_html(
-                        """
-                        <div class="card-header-clean" style="margin-bottom:4px;">
-                          <div class="card-title" style="font-size:14.5px;">
-                            Riwayat Medis dan Pemeriksaan Utama
-                          </div>
-                          <span class="pill-meta">9 Fitur Inti</span>
-                        </div>
-                        """
-                    ),
+                    '<div class="cs-card-title" style="margin-bottom:8px;">'
+                    "Riwayat Medis dan Pemeriksaan Utama</div>",
                     unsafe_allow_html=True,
                 )
-                for idx_mulai in range(0, len(FITUR_MEDIS_UTAMA), 3):
-                    baris_fitur = FITUR_MEDIS_UTAMA[idx_mulai : idx_mulai + 3]
-                    kolom_ui = st.columns(len(baris_fitur), gap="small")
-                    for kol_ui, nama_fitur in zip(kolom_ui, baris_fitur, strict=True):
-                        with kol_ui:
-                            render_selectbox_kategorikal(nama_fitur)
+                _render_grid_kategorikal_2_kolom(FITUR_MEDIS_UTAMA)
 
                 with st.expander(
-                    "Riwayat Medis Tambahan — 15 Fitur Opsional Terisi Default",
+                    "Riwayat Medis Tambahan (15 fitur opsional terisi default)",
                     expanded=False,
                 ):
-                    for idx_mulai in range(0, len(FITUR_MEDIS_TAMBAHAN), 3):
-                        baris_fitur = FITUR_MEDIS_TAMBAHAN[idx_mulai : idx_mulai + 3]
-                        kolom_ui = st.columns(len(baris_fitur), gap="small")
-                        for kol_ui, nama_fitur in zip(
-                            kolom_ui, baris_fitur, strict=True
-                        ):
-                            with kol_ui:
-                                render_selectbox_kategorikal(nama_fitur)
+                    _render_grid_kategorikal_2_kolom(FITUR_MEDIS_TAMBAHAN)
 
-            # Bagian C — Gaya Hidup
             with st.container(border=True):
                 st.markdown(
-                    rapikan_html(
-                        """
-                        <div class="card-header-clean" style="margin-bottom:4px;">
-                          <div class="card-title" style="font-size:14.5px;">
-                            Gaya Hidup
-                          </div>
-                          <span class="pill-meta">Faktor Perilaku</span>
-                        </div>
-                        """
-                    ),
+                    '<div class="cs-card-title" style="margin-bottom:8px;">'
+                    "Gaya Hidup</div>",
                     unsafe_allow_html=True,
                 )
-                c_g1, c_g2 = st.columns(2, gap="small")
-                with c_g1:
-                    render_selectbox_kategorikal("SmokerStatus")
-                    render_selectbox_kategorikal("AlcoholDrinkers")
-                with c_g2:
-                    render_selectbox_kategorikal("ECigaretteUsage")
-                    render_selectbox_kategorikal("PhysicalActivities")
+                _render_grid_kategorikal_2_kolom(
+                    [
+                        "SmokerStatus",
+                        "ECigaretteUsage",
+                        "AlcoholDrinkers",
+                        "PhysicalActivities",
+                    ]
+                )
 
             tombol_analisis = st.form_submit_button(
-                "Analisis Risiko Sekarang",
+                "Hitung Skor Risiko",
                 type="primary",
                 width="stretch",
             )
@@ -245,12 +198,13 @@ def render_halaman_skrining(
             st.session_state["hasil_skrining"] = None
         else:
             profil_ringkas = ringkas_profil_pasien(data_input)
-            hasil_baru = prediksi_dan_jelaskan(
-                data_input=data_input,
-                bundel_model=bundel_model,
-                metadata=metadata,
-                top_n_shap=10,
-            )
+            with st.spinner("Menghitung skor risiko MLP Tuned dan kontribusi SHAP..."):
+                hasil_baru = prediksi_dan_jelaskan(
+                    data_input=data_input,
+                    bundel_model=bundel_model,
+                    metadata=metadata,
+                    top_n_shap=10,
+                )
             hasil_baru["profil_chip"] = profil_ringkas["chip_teks"]
             hasil_baru["snapshot_input"] = dict(data_input)
 
@@ -276,7 +230,7 @@ def render_halaman_skrining(
         if error_model is not None:
             st.error(
                 f"Model belum dapat dimuat: {error_model.rstrip('.')}. "
-                "Pastikan Notebook 04 telah dijalankan dan artefak di folder `models/` lengkap."
+                "Pastikan artefak di folder `models/` lengkap."
             )
             return
 
@@ -288,31 +242,27 @@ def render_halaman_skrining(
             st.markdown(
                 rapikan_html(
                     f"""
-                    <div class="clinical-card" style="padding:20px 22px;">
-                      <span class="pill-meta">Menunggu Analisis</span>
-                      <div class="card-title" style="font-size:15.5px; margin:12px 0 8px 0;">
-                        Siap Menghitung Skor Risiko &amp; SHAP Lokal
+                    <div class="cs-card">
+                      <div class="cs-card-title" style="margin-bottom:6px;">
+                        Hasil Analisis Belum Dijalankan
                       </div>
-                      <p style="font-size:13px; color:#475569; line-height:1.6; margin:0 0 14px 0;">
-                        Lengkapi profil kesehatan pasien pada panel kiri, lalu klik
-                        <strong style="color:#0F172A;">Analisis Risiko Sekarang</strong> untuk
-                        menjalankan prediksi MLP Tuned beserta penjelasan kontribusi 10 fitur utama.
+                      <p style="font-size:13px; color:#52525B; line-height:1.55; margin:0 0 14px 0;">
+                        Lengkapi profil pasien di sisi kiri lalu tekan
+                        <strong style="color:#09090B;">Hitung Skor Risiko</strong> untuk melihat
+                        skor indeks risiko MLP Tuned beserta 10 kontributor SHAP lokal.
                       </p>
-                      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px;
+                      <div style="background:#F4F4F5; border:1px solid #E4E4E7; border-radius:8px;
                                   padding:12px 14px;">
-                        <div style="font-size:12px; font-weight:600; color:#0F172A; margin-bottom:8px;">
-                          Referensi 3 Zona Ambang OOF Terkunci
+                        <div style="font-size:12px; font-weight:600; color:#09090B; margin-bottom:6px;">
+                          Referensi 3 Zona Ambang OOF
                         </div>
-                        <div style="font-size:12.5px; color:#475569; line-height:1.75;">
-                          <span class="num-val" style="color:#0F172A; font-weight:600;">
-                            &lt; {thr_sedang:.2f}
-                          </span> — Risiko Rendah<br/>
-                          <span class="num-val" style="color:#0F172A; font-weight:600;">
-                            {thr_sedang:.2f} – &lt;{thr_tinggi:.2f}
-                          </span> — Risiko Sedang (Skrining Medis, Recall 76.11%)<br/>
-                          <span class="num-val" style="color:#0F172A; font-weight:600;">
-                            &gt;= {thr_tinggi:.2f}
-                          </span> — Risiko Tinggi (Optimal F1)
+                        <div style="font-size:12.5px; color:#52525B; line-height:1.7;">
+                          <span class="num-val" style="color:#065F46; font-weight:600;">&lt; {thr_sedang:.2f}</span>
+                          : Risiko Rendah<br/>
+                          <span class="num-val" style="color:#92400E; font-weight:600;">{thr_sedang:.2f} sampai &lt;{thr_tinggi:.2f}</span>
+                          : Risiko Sedang (Skrining Medis)<br/>
+                          <span class="num-val" style="color:#991B1B; font-weight:600;">&gt;= {thr_tinggi:.2f}</span>
+                          : Risiko Tinggi (Optimal F1)
                         </div>
                       </div>
                     </div>
@@ -322,7 +272,6 @@ def render_halaman_skrining(
             )
             return
 
-        # Kartu 1: Skor Risiko + Chip Profil Pasien + Ring + Linear Threshold Track
         st.markdown(
             buat_html_kartu_skor_risiko(
                 hasil["skor_risiko"],
@@ -332,29 +281,17 @@ def render_halaman_skrining(
             unsafe_allow_html=True,
         )
 
-        # Kartu 2: Grafik Kontribusi SHAP Lokal (dirender dari PNG bytes tersimpan)
         with st.container(border=True):
             st.markdown(
                 rapikan_html(
                     """
                     <div style="margin-bottom:8px;">
-                      <div class="card-title" style="font-size:14.5px;">
-                        Kontribusi SHAP Lokal
+                      <div class="cs-card-title" style="font-size:14.5px;">
+                        Kontribusi SHAP Lokal (Top 10 Fitur)
                       </div>
-                      <div class="card-sub">
-                        Agregasi nilai SHAP
+                      <div class="cs-card-sub">
+                        Agregasi nilai SHAP dari 78 fitur encoded ke 38 fitur asli
                       </div>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;
-                                font-size:11.5px; font-weight:500; color:#64748B; margin-bottom:0;">
-                      <span style="display:inline-flex; align-items:center; gap:6px;">
-                        <span style="width:9px; height:9px; border-radius:2px; background:#1A56F0;"></span>
-                        Protektif (-)
-                      </span>
-                      <span style="display:inline-flex; align-items:center; gap:6px;">
-                        Pendorong Risiko (+)
-                        <span style="width:9px; height:9px; border-radius:2px; background:#DC2626;"></span>
-                      </span>
                     </div>
                     """
                 ),
@@ -373,7 +310,6 @@ def render_halaman_skrining(
                     st.pyplot(fig_shap)
                     plt.close(fig_shap)
 
-        # Kartu 3: Stacked Vertikal Top 3 Pendorong & Top 3 Protektif (Anti-Overflow)
         st.markdown(
             buat_html_ringkasan_faktor_shap(
                 pendorong=hasil.get("faktor_pendorong", []),

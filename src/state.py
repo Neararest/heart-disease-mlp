@@ -1,4 +1,4 @@
-"""Manajemen session_state, callback formulir, validasi klinis, & riwayat sesi."""
+"""Manajemen session_state, callback formulir, validasi klinis, dan riwayat sesi."""
 
 from __future__ import annotations
 
@@ -9,11 +9,15 @@ import streamlit as st
 
 from src.form_schema import NILAI_DEFAULT, OPSI_DIABETES_HAMIL
 
+HALAMAN_DEFAULT = "Ringkasan"
+
 
 def inisialisasi_state() -> None:
     """Menyiapkan nilai awal navigasi, riwayat sesi, dan state permanen formulir."""
     if "halaman_aktif" not in st.session_state:
-        st.session_state["halaman_aktif"] = "Dashboard"
+        st.session_state["halaman_aktif"] = HALAMAN_DEFAULT
+    if "main_nav_tabs" not in st.session_state:
+        st.session_state["main_nav_tabs"] = st.session_state["halaman_aktif"]
     if "riwayat_skrining" not in st.session_state:
         st.session_state["riwayat_skrining"] = []
     if "hasil_skrining" not in st.session_state:
@@ -23,7 +27,7 @@ def inisialisasi_state() -> None:
 
 
 def simpan_field_formulir(nama_field: str) -> None:
-    """Callback menyalin perubahan widget ke data_formulir + validasi klinis Sex/Diabetes."""
+    """Menyalin perubahan widget ke data_formulir dengan validasi klinis Sex/Diabetes."""
     kunci_widget = f"input_{nama_field}"
     if kunci_widget in st.session_state:
         st.session_state["data_formulir"][nama_field] = st.session_state[kunci_widget]
@@ -37,11 +41,7 @@ def simpan_field_formulir(nama_field: str) -> None:
 
 
 def sinkronkan_widget_formulir() -> bool:
-    """Memulihkan seluruh key widget input_* dari data_formulir sebelum widget dirender.
-
-    Mengembalikan True apabila pilihan diabetes kehamilan pada profil Laki-laki
-    otomatis dinormalkan ke 'No'.
-    """
+    """Memulihkan key widget input_* dari data_formulir sebelum widget dirender."""
     diabetes_disesuaikan = False
     data_tersimpan = st.session_state["data_formulir"]
     if (
@@ -66,12 +66,13 @@ def sinkronkan_widget_formulir() -> bool:
 
 
 def navigasi_ke(nama_halaman: str) -> None:
-    """Callback untuk berpindah antar-halaman pada sidebar navigasi."""
+    """Berpindah ke tab navigasi yang dipilih dan menyinkronkan segmented control."""
     st.session_state["halaman_aktif"] = nama_halaman
+    st.session_state["main_nav_tabs"] = nama_halaman
 
 
 def kumpulkan_input_pengguna() -> dict[str, Any]:
-    """Mengambil seluruh nilai input aktif formulir secara sinkron dari data_formulir."""
+    """Mengambil seluruh nilai input aktif formulir secara sinkron."""
     data_tersimpan = st.session_state["data_formulir"]
     hasil: dict[str, Any] = {}
     for kunci, nilai_default in NILAI_DEFAULT.items():
@@ -86,7 +87,7 @@ def simpan_ke_riwayat(
     hasil: dict[str, Any],
     profil_ringkas: dict[str, Any],
 ) -> None:
-    """Menyimpan hasil analisis pasien terbaru ke riwayat sesi browser (anti duplikat)."""
+    """Menyimpan hasil analisis terbaru ke riwayat sesi browser tanpa duplikat."""
     riwayat: list[dict[str, Any]] = st.session_state["riwayat_skrining"]
     snapshot_input = hasil.get("snapshot_input")
     waktu_sekarang = datetime.now().strftime("%H:%M")
