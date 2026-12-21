@@ -7,6 +7,7 @@ import math
 from datetime import datetime
 from typing import Any
 
+import altair as alt
 import matplotlib
 
 matplotlib.use("Agg")
@@ -619,4 +620,200 @@ def buat_tabel_html_publikasi(
     return rapikan_html(
         f'<div class="cs-table-wrap"><table class="cs-table">'
         f'<thead><tr>{thead}</tr></thead><tbody>{"".join(tbody_rows)}</tbody></table></div>'
+    )
+
+
+def buat_altair_shap_global(
+    df_shap: pd.DataFrame,
+    jumlah: int = 10,
+    warna: str = WARNA_TEAL,
+) -> alt.Chart:
+    """Grafik bar horizontal SHAP global interaktif (hover tooltip, zoom, pan)."""
+    df_plot = df_shap.head(jumlah).copy().reset_index(drop=True)
+    df_plot["Peringkat"] = df_plot.index + 1
+    df_plot["Label"] = df_plot["Fitur"].astype(str).map(format_nama_fitur_global)
+    df_plot["Nilai"] = df_plot["Mean_Abs_SHAP"].astype(float)
+    tinggi = max(270, min(680, len(df_plot) * 28 + 40))
+
+    return (
+        alt.Chart(df_plot)
+        .mark_bar(color=warna)
+        .encode(
+            x=alt.X("Nilai:Q", title="Mean |SHAP|"),
+            y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=210)),
+            tooltip=[
+                alt.Tooltip("Peringkat:O", title="Peringkat"),
+                alt.Tooltip("Label:N", title="Indikator"),
+                alt.Tooltip("Fitur:N", title="Kode Fitur"),
+                alt.Tooltip("Nilai:Q", title="Mean |SHAP|", format=".5f"),
+            ],
+        )
+        .properties(height=tinggi)
+        .interactive(bind_y=False)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
+    )
+
+
+def buat_altair_evaluasi_metrik(df_eval: pd.DataFrame) -> alt.Chart:
+    """Grafik perbandingan 6 metrik evaluasi antar-skenario yang interaktif."""
+    metrik_cols = [
+        c for c in ("Accuracy", "Precision", "Recall", "F1-Score", "AUC-ROC", "PR-AUC")
+        if c in df_eval.columns
+    ]
+    df_src = df_eval.copy()
+    df_src["Skenario"] = (
+        df_src["Model_Skenario"]
+        .astype(str)
+        .str.replace(" \u2014 ", " - ", regex=False)
+        .str.replace(" (t = ", ", ", regex=False)
+        .str.replace(")", "", regex=False)
+    )
+    df_melt = df_src.melt(
+        id_vars=["Skenario"],
+        value_vars=metrik_cols,
+        var_name="Metrik",
+        value_name="Skor",
+    )
+    palet = [WARNA_TEAL, "#14B8A6", "#F59E0B", WARNA_RISIKO, "#475569", "#0EA5E9"]
+
+    return (
+        alt.Chart(df_melt)
+        .mark_bar()
+        .encode(
+            x=alt.X("Metrik:N", sort=metrik_cols, title=None, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("Skenario:N"),
+            y=alt.Y("Skor:Q", title="Skor Metrik", scale=alt.Scale(domain=[0, 1.0])),
+            color=alt.Color(
+                "Skenario:N",
+                scale=alt.Scale(range=palet),
+                legend=alt.Legend(orient="bottom", columns=2, title=None, labelLimit=260),
+            ),
+            tooltip=[
+                alt.Tooltip("Skenario:N", title="Skenario"),
+                alt.Tooltip("Metrik:N", title="Metrik"),
+                alt.Tooltip("Skor:Q", title="Skor", format=".4f"),
+            ],
+        )
+        .properties(height=310)
+        .interactive(bind_x=False)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
+    )
+
+
+def buat_altair_confusion_matrix(skenario: dict[str, Any]) -> alt.Chart:
+    """Heatmap Confusion Matrix 2x2 interaktif dengan tooltip jumlah dan persentase."""
+    tn, fp, fn, tp = int(skenario["tn"]), int(skenario["fp"]), int(skenario["fn"]), int(skenario["tp"])
+    total = max(tn + fp + fn + tp, 1)
+    df_cm = pd.DataFrame(
+        [
+            {"Aktual": "Sehat", "Prediksi": "Sehat", "Sel": "True Negative", "Jumlah": tn, "Persen": tn / total},
+            {"Aktual": "Sehat", "Prediksi": "Berisiko", "Sel": "False Positive", "Jumlah": fp, "Persen": fp / total},
+            {"Aktual": "Berisiko", "Prediksi": "Sehat", "Sel": "False Negative", "Jumlah": fn, "Persen": fn / total},
+            {"Aktual": "Berisiko", "Prediksi": "Berisiko", "Sel": "True Positive", "Jumlah": tp, "Persen": tp / total},
+        ]
+    )
+    df_cm["Label_Teks"] = df_cm.apply(lambda r: f"{int(r['Jumlah']):,} ({r['Persen'] * 100:.1f}%)", axis=1)
+
+    base = alt.Chart(df_cm).encode(
+        x=alt.X("Prediksi:N", sort=["Sehat", "Berisiko"], title="Prediksi Model", axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("Aktual:N", sort=["Sehat", "Berisiko"], title="Kondisi Aktual"),
+    )
+    rect = base.mark_rect(cornerRadius=6, stroke="#FFFFFF", strokeWidth=3).encode(
+        color=alt.Color("Jumlah:Q", scale=alt.Scale(scheme="tealblues"), legend=None),
+        tooltip=[
+            alt.Tooltip("Sel:N", title="Kategori"),
+            alt.Tooltip("Aktual:N", title="Aktual"),
+            alt.Tooltip("Prediksi:N", title="Prediksi"),
+            alt.Tooltip("Jumlah:Q", title="Jumlah Kasus", format=","),
+            alt.Tooltip("Persen:Q", title="Proporsi Uji", format=".2%"),
+        ],
+    )
+    teks = base.mark_text(fontSize=13, fontWeight="bold").encode(
+        text="Label_Teks:N",
+        color=alt.condition(alt.datum.Jumlah > total * 0.4, alt.value("#FFFFFF"), alt.value(WARNA_TEKS)),
+    )
+    return (
+        (rect + teks)
+        .properties(height=250)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER)
+    )
+
+
+def buat_altair_riwayat_sesi(riwayat: list[dict[str, Any]]) -> alt.Chart:
+    """Grafik interaktif skor risiko pasien sesi terhadap ambang 0.37 dan 0.49."""
+    df_r = pd.DataFrame(
+        [
+            {
+                "Pasien": f"#{item['nomor']}",
+                "Urutan": int(item["nomor"]),
+                "Jam": str(item["waktu"]),
+                "Profil": str(item["profil_ringkas"]),
+                "Skor": float(item["skor_risiko"]),
+                "Zona": str(item["zona_label"]),
+                "Faktor": str(item["pendorong_utama"]),
+            }
+            for item in reversed(riwayat)
+        ]
+    )
+    skala_warna = alt.Scale(
+        domain=["Risiko Rendah", "Risiko Sedang", "Risiko Tinggi"],
+        range=["#059669", "#D97706", WARNA_RISIKO],
+    )
+    bars = (
+        alt.Chart(df_r)
+        .mark_bar(size=34)
+        .encode(
+            x=alt.X("Pasien:N", sort=alt.EncodingSortField(field="Urutan"), title="Urutan Pemeriksaan", axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("Skor:Q", title="Indeks Risiko", scale=alt.Scale(domain=[0, 0.75])),
+            color=alt.Color("Zona:N", scale=skala_warna, legend=alt.Legend(orient="bottom", title=None)),
+            tooltip=[
+                alt.Tooltip("Pasien:N", title="Pasien"),
+                alt.Tooltip("Jam:N", title="Waktu"),
+                alt.Tooltip("Profil:N", title="Profil"),
+                alt.Tooltip("Skor:Q", title="Skor Risiko", format=".4f"),
+                alt.Tooltip("Zona:N", title="Zona"),
+                alt.Tooltip("Faktor:N", title="Faktor Utama"),
+            ],
+        )
+    )
+    garis_s = alt.Chart(pd.DataFrame({"y": [0.37]})).mark_rule(color="#D97706", strokeDash=[5, 4], strokeWidth=1.5).encode(y="y:Q")
+    garis_t = alt.Chart(pd.DataFrame({"y": [0.49]})).mark_rule(color=WARNA_RISIKO, strokeDash=[5, 4], strokeWidth=1.5).encode(y="y:Q")
+    return (
+        (bars + garis_s + garis_t)
+        .properties(height=250)
+        .interactive(bind_x=False)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
+    )
+
+
+def buat_altair_shap_lokal(df_shap_top: pd.DataFrame) -> alt.Chart:
+    """Grafik diverging bar SHAP lokal interaktif (hover tooltip & zoom)."""
+    df_p = df_shap_top.copy()
+    df_p["Nilai"] = df_p["Nilai_SHAP"].astype(float)
+    df_p["Arah"] = np.where(df_p["Nilai"] >= 0, "Menaikkan risiko", "Menurunkan risiko")
+    return (
+        alt.Chart(df_p)
+        .mark_bar()
+        .encode(
+            x=alt.X("Nilai:Q", title="Kontribusi SHAP"),
+            y=alt.Y("Label_Fitur:N", sort=alt.EncodingSortField(field="Nilai", order="descending"), title=None, axis=alt.Axis(labelLimit=200)),
+            color=alt.Color(
+                "Arah:N",
+                scale=alt.Scale(domain=["Menaikkan risiko", "Menurunkan risiko"], range=[WARNA_RISIKO, WARNA_PROTEKTIF]),
+                legend=alt.Legend(orient="bottom", title=None),
+            ),
+            tooltip=[
+                alt.Tooltip("Label_Fitur:N", title="Indikator"),
+                alt.Tooltip("Arah:N", title="Arah Dampak"),
+                alt.Tooltip("Nilai:Q", title="Nilai SHAP", format="+.4f"),
+            ],
+        )
+        .properties(height=300)
+        .interactive(bind_y=False)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
     )

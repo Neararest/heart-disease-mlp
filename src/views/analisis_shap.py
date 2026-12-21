@@ -6,7 +6,7 @@ import html
 
 import streamlit as st
 
-from src.charts import WARNA_RISIKO, WARNA_SLATE, WARNA_TEAL, buat_html_shap_bars, rapikan_html
+from src.charts import WARNA_RISIKO, WARNA_SLATE, WARNA_TEAL, buat_altair_shap_global, rapikan_html
 from src.layout import render_page_header, tampilkan_gambar_aman
 from src.predictor import FIGURES_DIR, muat_csv_evaluasi
 
@@ -91,17 +91,17 @@ def render_halaman_shap() -> None:
                         <div class="cs-card-head">
                           <div>
                             <div class="cs-title">Top {jumlah_baris} MLP Tuned</div>
-                            <div class="cs-sub">GradientExplainer · 200 sampel latar latih</div>
+                            <div class="cs-sub">Arahkan kursor untuk detail nilai &amp; kode fitur; gulir untuk zoom</div>
                           </div>
-                          <span class="cs-tag">Model Utama</span>
+                          <span class="cs-tag">Interaktif</span>
                         </div>
                         """
                     ),
                     unsafe_allow_html=True,
                 )
-                st.markdown(
-                    buat_html_shap_bars(df_imp_mlp, jumlah=jumlah_baris, warna_batang=WARNA_TEAL),
-                    unsafe_allow_html=True,
+                st.altair_chart(
+                    buat_altair_shap_global(df_imp_mlp, jumlah=jumlah_baris, warna=WARNA_TEAL),
+                    use_container_width=True,
                 )
         with s2:
             with st.container(border=True):
@@ -113,15 +113,15 @@ def render_halaman_shap() -> None:
                             <div class="cs-title">Top {jumlah_baris} Random Forest</div>
                             <div class="cs-sub">TreeExplainer pada 1.000 sampel uji yang sama</div>
                           </div>
-                          <span class="cs-tag">Pembanding</span>
+                          <span class="cs-tag">Interaktif</span>
                         </div>
                         """
                     ),
                     unsafe_allow_html=True,
                 )
-                st.markdown(
-                    buat_html_shap_bars(df_imp_rf, jumlah=jumlah_baris, warna_batang=WARNA_SLATE),
-                    unsafe_allow_html=True,
+                st.altair_chart(
+                    buat_altair_shap_global(df_imp_rf, jumlah=jumlah_baris, warna=WARNA_SLATE),
+                    use_container_width=True,
                 )
     else:
         st.warning("Data peringkat SHAP global belum ditemukan di outputs/logs/.")

@@ -8,6 +8,8 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import (
+    buat_altair_confusion_matrix,
+    buat_altair_evaluasi_metrik,
     buat_html_ringkasan_kalibrasi,
     buat_tabel_html_publikasi,
     rapikan_html,
@@ -104,6 +106,14 @@ def render_halaman_evaluasi(
                 ),
                 unsafe_allow_html=True,
             )
+            st.markdown('<div style="height:14px;"></div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="cs-sub" style="margin-bottom:6px;">'
+                "Grafik interaktif perbandingan metrik: arahkan kursor untuk angka pasti, gulir untuk zoom, geser untuk pan."
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            st.altair_chart(buat_altair_evaluasi_metrik(df_eval), use_container_width=True)
         else:
             st.warning("Data tabel evaluasi akhir belum tersedia.")
 
@@ -137,19 +147,33 @@ def render_halaman_evaluasi(
                 """
                 <div class="cs-card-head">
                   <div>
-                    <div class="cs-title">Confusion Matrix pada Tiga Titik Operasi</div>
-                    <div class="cs-sub">Perbandingan TN, FP, FN, dan TP pada ambang 0.49, 0.37, dan 0.70</div>
+                    <div class="cs-title">Confusion Matrix Interaktif pada Tiga Titik Operasi</div>
+                    <div class="cs-sub">Pilih titik operasi lalu arahkan kursor ke tiap sel untuk melihat jumlah dan proporsi kasus</div>
                   </div>
-                  <span class="cs-tag">3 Titik Operasi</span>
+                  <span class="cs-tag">Interaktif</span>
                 </div>
                 """
             ),
             unsafe_allow_html=True,
         )
-        tampilkan_gambar_aman(
-            FIGURES_DIR / "15_final_confusion_matrices.png",
-            "Sensitivitas deteksi kasus positif terhadap alarm positif semu pada 20 persen data uji.",
-        )
+        tab_cm_int, tab_cm_all = st.tabs(["Heatmap Interaktif", "Perbandingan 3 Panel"])
+        with tab_cm_int:
+            pilihan_cm = st.selectbox(
+                "Pilih titik operasi",
+                options=range(len(CM_EVALUASI_3_TITIK)),
+                index=1,
+                format_func=lambda i: CM_EVALUASI_3_TITIK[i]["skenario"],
+                key="eval_cm_selector",
+            )
+            st.altair_chart(
+                buat_altair_confusion_matrix(CM_EVALUASI_3_TITIK[pilihan_cm]),
+                use_container_width=True,
+            )
+        with tab_cm_all:
+            tampilkan_gambar_aman(
+                FIGURES_DIR / "15_final_confusion_matrices.png",
+                "Sensitivitas deteksi kasus positif terhadap alarm positif semu pada 20 persen data uji.",
+            )
 
     g3_kiri, g3_kanan = st.columns([0.95, 1.05], gap="medium")
     with g3_kiri:

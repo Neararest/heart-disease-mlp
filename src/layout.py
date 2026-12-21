@@ -161,8 +161,13 @@ def render_sidebar_nav(error_model: str | None) -> str:
                   <div class="cs-sb-logo">{_SVG_LOGO}</div>
                   <div style="min-width:0;">
                     <div class="cs-sb-name">CardiovascularScreen</div>
-                    <div class="cs-sb-tag">MLP Tuned &middot; CDC 2022</div>
+                    <div class="cs-sb-tag">CDC BRFSS 2022</div>
                   </div>
+                </div>
+                <div class="cs-sb-model">
+                  <div class="cs-sb-model-k">Model Aktif</div>
+                  <div class="cs-sb-model-v">MLP Tuned &middot; 3x64</div>
+                  <div class="cs-sb-model-m">Focal Loss &middot; AUC 0.8893 &middot; Recall 76.1%</div>
                 </div>
                 """
             ),

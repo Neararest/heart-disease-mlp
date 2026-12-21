@@ -7,7 +7,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
-from src.charts import buat_html_riwayat_skrining, rapikan_html
+from src.charts import buat_altair_riwayat_sesi, buat_html_riwayat_skrining, rapikan_html
 from src.layout import render_page_header
 from src.state import bersihkan_riwayat_skrining, navigasi_ke
 
@@ -59,6 +59,24 @@ def render_halaman_dashboard(
         ),
         unsafe_allow_html=True,
     )
+
+    if riwayat:
+        with st.container(border=True):
+            st.markdown(
+                rapikan_html(
+                    """
+                    <div class="cs-card-head">
+                      <div>
+                        <div class="cs-title">Grafik Skor Pemeriksaan Sesi</div>
+                        <div class="cs-sub">Arahkan kursor ke batang untuk detail pasien; garis putus menandai ambang 0.37 dan 0.49</div>
+                      </div>
+                      <span class="cs-tag">Interaktif</span>
+                    </div>
+                    """
+                ),
+                unsafe_allow_html=True,
+            )
+            st.altair_chart(buat_altair_riwayat_sesi(riwayat), use_container_width=True)
 
     st.markdown(buat_html_riwayat_skrining(riwayat), unsafe_allow_html=True)
 

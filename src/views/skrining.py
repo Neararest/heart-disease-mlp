@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from src.charts import (
+    buat_altair_shap_lokal,
     buat_grafik_shap_lokal,
     buat_html_indikator_profil,
     buat_html_radial_risk_gauge,
@@ -125,8 +126,8 @@ def render_halaman_skrining(
     sinkronkan_widget_formulir()
     render_page_header(
         "Skrining Risiko Pasien",
-        "Lengkapi profil klinis di sebelah kiri atau klik salah satu contoh profil untuk langsung melihat skor risiko.",
-        tag="Ambang OOF 0.37 · 0.49",
+        "Lengkapi profil klinis di sebelah kiri atau pilih contoh profil untuk uji cepat 1-klik.",
+        tag="Model: MLP Tuned · AUC 0.8893",
     )
 
     if st.session_state.get("auto_hitung_preset") and bundel_model is not None:
@@ -136,6 +137,12 @@ def render_halaman_skrining(
     col_form, col_hasil = st.columns([1.32, 1], gap="medium")
 
     with col_form:
+        st.markdown(
+            '<div class="cs-sub" style="margin:0 0 6px 0; font-weight:600;">'
+            "Simulasi cepat contoh profil uji (otomatis mengisi formulir dan menghitung skor):"
+            "</div>",
+            unsafe_allow_html=True,
+        )
         p1, p2, p3, p4 = st.columns(4, gap="small")
         with p1:
             st.button(
@@ -143,6 +150,7 @@ def render_halaman_skrining(
                 key="preset_rendah",
                 type="secondary",
                 width="stretch",
+                help="Muat contoh pasien risiko rendah dari data uji lalu hitung skor otomatis.",
                 on_click=terapkan_preset_formulir,
                 args=(PRESET_RISIKO_RENDAH, True),
             )
@@ -152,6 +160,7 @@ def render_halaman_skrining(
                 key="preset_sedang",
                 type="secondary",
                 width="stretch",
+                help="Muat contoh pasien risiko sedang dari data uji lalu hitung skor otomatis.",
                 on_click=terapkan_preset_formulir,
                 args=(PRESET_RISIKO_SEDANG, True),
             )
@@ -161,6 +170,7 @@ def render_halaman_skrining(
                 key="preset_tinggi",
                 type="secondary",
                 width="stretch",
+                help="Muat contoh pasien risiko tinggi dari data uji lalu hitung skor otomatis.",
                 on_click=terapkan_preset_formulir,
                 args=(PRESET_RISIKO_TINGGI, True),
             )
@@ -170,6 +180,7 @@ def render_halaman_skrining(
                 key="preset_reset",
                 type="secondary",
                 width="stretch",
+                help="Kembalikan seluruh 38 indikator formulir ke nilai awal.",
                 on_click=terapkan_preset_formulir,
                 args=(NILAI_DEFAULT, False),
             )
@@ -338,8 +349,8 @@ def render_halaman_skrining(
                 unsafe_allow_html=True,
             )
 
-            shap_png_bytes = hasil.get("shap_png_bytes")
-            if shap_png_bytes:
+            df_shap_top = hasil.get("df_shap_top")
+            if df_shap_top is not None and len(df_shap_top) > 0:
                 with st.container(border=True):
                     st.markdown(
                         rapikan_html(
@@ -347,14 +358,14 @@ def render_halaman_skrining(
                             <div class="cs-card-head">
                               <div>
                                 <div class="cs-title">Sepuluh Kontributor SHAP Lokal</div>
-                                <div class="cs-sub">Agregasi dari 78 fitur encoded ke 38 indikator asli</div>
+                                <div class="cs-sub">Arahkan kursor untuk nilai pasti; gulir untuk zoom</div>
                               </div>
                             </div>
                             """
                         ),
                         unsafe_allow_html=True,
                     )
-                    st.image(shap_png_bytes, width="stretch")
+                    st.altair_chart(buat_altair_shap_lokal(df_shap_top), use_container_width=True)
 
                 st.markdown(
                     buat_html_ringkasan_faktor_shap(

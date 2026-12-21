@@ -62,9 +62,10 @@ code {
     font-size: 0.82rem !important;
 }
 
-/* Clean Streamlit chrome */
+/* Clean Streamlit chrome and hide Press Enter hints */
 [data-testid="stAppDeployButton"],
 [data-testid="stDecoration"],
+[data-testid="InputInstructions"],
 #MainMenu, footer,
 [data-testid="stElementContainer"]:has(style) { display: none !important; }
 
@@ -157,6 +158,37 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button 
     font-size: 0.72rem;
     color: #9AB7B4;
     line-height: 1.25;
+}
+
+.cs-sb-model {
+    background: #14363B;
+    border: 1px solid #215158;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin: 0 0 10px 0;
+}
+
+.cs-sb-model-k {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mint-bright);
+}
+
+.cs-sb-model-v {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-top: 2px;
+}
+
+.cs-sb-model-m {
+    font-size: 0.72rem;
+    color: #B2CECB;
+    margin-top: 2px;
+    line-height: 1.35;
 }
 
 .cs-sb-group {
