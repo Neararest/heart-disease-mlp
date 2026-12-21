@@ -413,14 +413,17 @@ def buat_html_ringkasan_faktor_shap(
     protektif: list[dict[str, Any]],
     durasi_ms: float,
 ) -> str:
-    """Merender ringkasan 3 faktor pendorong dan 3 faktor protektif SHAP eksak."""
+    """Merender ringkasan 3 faktor pendorong (+) dan 3 faktor protektif (-) SHAP."""
+    warna_plus = "#DC2626"
+    warna_minus = "#2563EB"
+
     def _daftar(items: list[dict[str, Any]], warna: str, kosong: str) -> str:
         if not items:
             return f'<div class="cs-sub">{kosong}</div>'
         return "".join(
             '<div class="cs-ledger-row" style="padding:6px 0;">'
             f'<span>{html.escape(str(i["Label_Fitur"]))}</span>'
-            f'<span class="num-val" style="font-weight:600; color:{warna}; white-space:nowrap;">'
+            f'<span class="num-val" style="font-weight:700; color:{warna}; white-space:nowrap;">'
             f'{float(i["Nilai_SHAP"]):+.4f}</span></div>'
             for i in items[:3]
         )
@@ -433,16 +436,16 @@ def buat_html_ringkasan_faktor_shap(
             <span class="cs-tag">{durasi_ms:.1f} ms</span>
           </div>
           <div style="margin-bottom:10px;">
-            <div style="font-size:0.78rem; font-weight:700; color:{WARNA_RISIKO}; margin-bottom:4px;">
-              Pendorong Risiko
+            <div style="font-size:0.78rem; font-weight:700; color:{warna_plus}; margin-bottom:4px;">
+              Pendorong Risiko (+)
             </div>
-            {_daftar(pendorong, WARNA_RISIKO, "Tidak ada faktor pendorong dominan.")}
+            {_daftar(pendorong, warna_plus, "Tidak ada faktor pendorong dominan.")}
           </div>
           <div>
-            <div style="font-size:0.78rem; font-weight:700; color:{WARNA_PROTEKTIF}; margin-bottom:4px;">
-              Faktor Protektif
+            <div style="font-size:0.78rem; font-weight:700; color:{warna_minus}; margin-bottom:4px;">
+              Faktor Protektif (-)
             </div>
-            {_daftar(protektif, WARNA_PROTEKTIF, "Tidak ada faktor protektif dominan.")}
+            {_daftar(protektif, warna_minus, "Tidak ada faktor protektif dominan.")}
           </div>
         </div>
         """
@@ -791,19 +794,38 @@ def buat_altair_riwayat_sesi(riwayat: list[dict[str, Any]]) -> alt.Chart:
 
 
 def buat_altair_shap_lokal(df_shap_top: pd.DataFrame) -> alt.Chart:
-    """Grafik diverging bar SHAP lokal interaktif (hover tooltip & zoom)."""
-    df_p = df_shap_top.copy()
+    """Diverging bar SHAP lokal kiri (-) biru vs kanan (+) merah dengan sumbu 0 di tengah."""
+    df_p = df_shap_top.copy().reset_index(drop=True)
     df_p["Nilai"] = df_p["Nilai_SHAP"].astype(float)
-    df_p["Arah"] = np.where(df_p["Nilai"] >= 0, "Menaikkan risiko", "Menurunkan risiko")
+    df_p["Arah"] = np.where(df_p["Nilai"] >= 0, "Risiko (+)", "Protektif (-)")
+    df_p["Teks_Nilai"] = df_p["Nilai"].map(lambda v: f"{v:+.4f}")
+
+    batas = max(float(df_p["Nilai"].abs().max()), 0.01) * 1.52
+    urutan_y = df_p.sort_values("Nilai", ascending=False)["Label_Fitur"].tolist()
+    y_enc = alt.Y(
+        "Label_Fitur:N",
+        sort=urutan_y,
+        title=None,
+        axis=alt.Axis(labelLimit=155, labelOverlap=False, labelFontSize=11),
+    )
+    x_enc = alt.X(
+        "Nilai:Q",
+        title="Kiri (-) Turun  |  Kanan (+) Naik",
+        scale=alt.Scale(domain=[-batas, batas]),
+    )
+
     bars = (
         alt.Chart(df_p)
-        .mark_bar()
+        .mark_bar(size=17)
         .encode(
-            x=alt.X("Nilai:Q", title="Kontribusi SHAP"),
-            y=alt.Y("Label_Fitur:N", sort=alt.EncodingSortField(field="Nilai", order="descending"), title=None, axis=alt.Axis(labelLimit=190)),
+            x=x_enc,
+            y=y_enc,
             color=alt.Color(
                 "Arah:N",
-                scale=alt.Scale(domain=["Menaikkan risiko", "Menurunkan risiko"], range=[WARNA_RISIKO, WARNA_PROTEKTIF]),
+                scale=alt.Scale(
+                    domain=["Risiko (+)", "Protektif (-)"],
+                    range=["#DC2626", "#2563EB"],
+                ),
                 legend=alt.Legend(orient="bottom", title=None),
             ),
             tooltip=[
@@ -813,10 +835,24 @@ def buat_altair_shap_lokal(df_shap_top: pd.DataFrame) -> alt.Chart:
             ],
         )
     )
-    garis_nol = alt.Chart(pd.DataFrame({"x": [0.0]})).mark_rule(color=WARNA_SEKUNDER, strokeWidth=1.1).encode(x="x:Q")
+    teks_pos = (
+        alt.Chart(df_p[df_p["Nilai"] >= 0])
+        .mark_text(align="left", dx=5, fontSize=11, fontWeight="bold", color="#DC2626")
+        .encode(x=x_enc, y=y_enc, text="Teks_Nilai:N")
+    )
+    teks_neg = (
+        alt.Chart(df_p[df_p["Nilai"] < 0])
+        .mark_text(align="right", dx=-5, fontSize=11, fontWeight="bold", color="#2563EB")
+        .encode(x=x_enc, y=y_enc, text="Teks_Nilai:N")
+    )
+    garis_nol = (
+        alt.Chart(pd.DataFrame({"x": [0.0]}))
+        .mark_rule(color="#334155", strokeWidth=1.6)
+        .encode(x="x:Q")
+    )
     return (
-        (bars + garis_nol)
-        .properties(height=290)
+        (bars + garis_nol + teks_pos + teks_neg)
+        .properties(height=340)
         .interactive(bind_y=False)
         .configure_view(strokeWidth=0)
         .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
