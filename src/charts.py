@@ -518,9 +518,10 @@ def buat_html_ringkasan_kalibrasi(
     brier_rf: float,
 ) -> str:
     """Merender ringkasan kalibrasi dan rincian 4 sel confusion matrix data uji."""
+    pemisah_em_dash = " \u2014 "
     baris_cm = "".join(
         f'<tr class="{"cs-row-hi" if row.get("aktif") else ""}">'
-        f'<td>{html.escape(str(row["skenario"]).replace(" \u2014 ", " - "))}</td>'
+        f'<td>{html.escape(str(row["skenario"]).replace(pemisah_em_dash, " - "))}</td>'
         f'<td class="num-val" style="text-align:right;">{int(row["tn"]):,}</td>'
         f'<td class="num-val" style="text-align:right; color:{WARNA_SEKUNDER};">{int(row["fp"]):,}</td>'
         f'<td class="num-val" style="text-align:right; color:{WARNA_SEKUNDER};">{int(row["fn"]):,}</td>'
