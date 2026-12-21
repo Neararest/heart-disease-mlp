@@ -1,4 +1,4 @@
-"""Shell UI bersama bergaya EEGScope: brand header, sticky topbar KPI + tabs, dan helper."""
+"""Shell UI CardioPulse: loader CSS, slim Deep Petrol sidebar, header halaman, dan helper."""
 
 from __future__ import annotations
 
@@ -11,15 +11,14 @@ import streamlit as st
 
 from src.auth import logout_pengguna
 from src.charts import rapikan_html
+from src.state import navigasi_ke
 
 STYLE_CSS_PATH = Path(__file__).resolve().parent.parent / "assets" / "style.css"
 
-TAB_OPTIONS: list[str] = [
-    "Ringkasan",
-    "Skrining Pasien",
-    "Evaluasi Model",
-    "Analisis SHAP",
-    "Panduan & Etika",
+NAV_GROUPS: list[tuple[str, list[str]]] = [
+    ("Klinis", ["Skrining Pasien", "Riwayat Sesi"]),
+    ("Analitik Model", ["Evaluasi Model", "Analisis SHAP"]),
+    ("Dokumentasi", ["Panduan & Etika"]),
 ]
 
 CM_EVALUASI_3_TITIK: list[dict[str, Any]] = [
@@ -50,7 +49,7 @@ CM_EVALUASI_3_TITIK: list[dict[str, Any]] = [
 ]
 
 _SVG_LOGO = (
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" '
     'stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" '
     'stroke-linejoin="round" aria-hidden="true">'
     '<polyline points="2 12 6 12 9 4 13 20 16 12 22 12"></polyline></svg>'
@@ -58,14 +57,13 @@ _SVG_LOGO = (
 
 
 def terapkan_design_system() -> None:
-    """Menginjeksikan stylesheet klinis modern."""
+    """Menginjeksikan stylesheet CardioPulse Precision Workspace."""
     css_text = STYLE_CSS_PATH.read_text(encoding="utf-8")
     st.markdown(rapikan_html(f"<style>\n{css_text}\n</style>"), unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner=False)
 def _baca_bytes_gambar(path_str: str) -> bytes:
-    """Membaca bytes gambar secara ter-cache agar stabil saat rerun Streamlit."""
     return Path(path_str).read_bytes()
 
 
@@ -130,36 +128,77 @@ def ambil_metrik_skrining_medis(
     }
 
 
-def render_brand_header(
-    metadata: dict[str, Any] | None,
-    error_model: str | None,
-) -> None:
-    """Merender header brand ringkas dengan logo dan tombol keluar."""
-    del metadata
-    email_aktif = str(st.session_state.get("auth_email", "")).strip()
-    sub = "Skrining Risiko Penyakit Jantung · MLP Tuned & SHAP · CDC BRFSS 2022"
-    if error_model is not None:
-        sub = "Artefak model belum lengkap · periksa folder models/"
-    elif email_aktif:
-        sub = f"{sub} · {email_aktif}"
+def render_page_header(judul: str, subjudul: str, tag: str = "") -> None:
+    """Merender judul halaman bersih tanpa duplikasi header global."""
+    tag_html = f'<span class="cs-tag">{html.escape(tag)}</span>' if tag else ""
+    st.markdown(
+        rapikan_html(
+            f"""
+            <div class="cs-page-head">
+              <div>
+                <h1 class="cs-page-title">{html.escape(judul)}</h1>
+                <p class="cs-page-sub">{html.escape(subjudul)}</p>
+              </div>
+              {tag_html}
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
 
-    col_brand, col_logout = st.columns([5.8, 1], gap="small", vertical_alignment="center")
-    with col_brand:
+
+def render_sidebar_nav(error_model: str | None) -> str:
+    """Merender slim Deep Petrol navigation rail di sidebar dengan grouping & logout."""
+    halaman_aktif = str(st.session_state.get("halaman_aktif", "Skrining Pasien"))
+    jml_riwayat = len(st.session_state.get("riwayat_skrining", []))
+    email_aktif = str(st.session_state.get("auth_email", "")).strip()
+
+    with st.sidebar:
         st.markdown(
             rapikan_html(
                 f"""
-                <div class="cs-brand">
-                  <div class="cs-logo-box">{_SVG_LOGO}</div>
+                <div class="cs-sb-brand">
+                  <div class="cs-sb-logo">{_SVG_LOGO}</div>
                   <div style="min-width:0;">
-                    <h1 class="cs-brand-title">CardiovascularScreen</h1>
-                    <p class="cs-brand-sub">{html.escape(sub)}</p>
+                    <div class="cs-sb-name">CardiovascularScreen</div>
+                    <div class="cs-sb-tag">MLP Tuned &middot; CDC 2022</div>
                   </div>
                 </div>
                 """
             ),
             unsafe_allow_html=True,
         )
-    with col_logout:
+
+        for nama_grup, daftar_halaman in NAV_GROUPS:
+            st.markdown(f'<div class="cs-sb-group">{html.escape(nama_grup)}</div>', unsafe_allow_html=True)
+            for nama_hal in daftar_halaman:
+                label = (
+                    f"{nama_hal}  ·  {jml_riwayat}"
+                    if nama_hal == "Riwayat Sesi" and jml_riwayat > 0
+                    else nama_hal
+                )
+                aktif = halaman_aktif == nama_hal
+                st.button(
+                    label,
+                    key=f"sb_nav_{nama_hal.lower().replace(' ', '_')}",
+                    type="primary" if aktif else "secondary",
+                    width="stretch",
+                    on_click=navigasi_ke,
+                    args=(nama_hal,),
+                )
+
+        status_model = "Model siap" if error_model is None else "Artefak model bermasalah"
+        st.markdown(
+            rapikan_html(
+                f"""
+                <div class="cs-sb-footer">
+                  <div class="cs-sb-user">{html.escape(email_aktif or "Sesi Aktif")}</div>
+                  <div>{html.escape(status_model)}</div>
+                </div>
+                """
+            ),
+            unsafe_allow_html=True,
+        )
         st.button(
             "Keluar",
             key="btn_logout",
@@ -168,52 +207,4 @@ def render_brand_header(
             on_click=logout_pengguna,
         )
 
-
-def render_sticky_topbar(metrik: dict[str, Any]) -> str:
-    """Merender sticky topbar berisi 4 kartu KPI ringkas + full-width shadcn/ui tabs."""
-    if st.session_state.get("main_nav_tabs") not in TAB_OPTIONS:
-        st.session_state["main_nav_tabs"] = st.session_state.get(
-            "halaman_aktif", TAB_OPTIONS[0]
-        )
-
-    selisih_auc = metrik["auc_opt"] - metrik["auc_rf"]
-    kpi_html = rapikan_html(
-        f"""
-        <div class="cs-kpi-grid">
-          <div class="cs-kpi-card">
-            <div class="cs-kpi-title">AUC-ROC Data Uji</div>
-            <div class="cs-kpi-val">{metrik['auc']:.4f}</div>
-            <div class="cs-kpi-desc">MLP Tuned · {selisih_auc:+.4f} vs RF</div>
-          </div>
-          <div class="cs-kpi-card">
-            <div class="cs-kpi-title">Brier Score Kalibrasi</div>
-            <div class="cs-kpi-val">{metrik['brier']:.4f}</div>
-            <div class="cs-kpi-desc">Random Forest {metrik['brier_rf']:.4f}</div>
-          </div>
-          <div class="cs-kpi-card">
-            <div class="cs-kpi-title">Observasi Hold-out</div>
-            <div class="cs-kpi-val">49,203</div>
-            <div class="cs-kpi-desc">Prevalensi positif 5.46%</div>
-          </div>
-          <div class="cs-kpi-card cs-kpi-card--mint">
-            <div class="cs-kpi-title">Recall Ambang 0.37</div>
-            <div class="cs-kpi-val">{metrik['recall'] * 100:.2f}%</div>
-            <div class="cs-kpi-desc">{metrik['tp']:,} dari {metrik['tp'] + metrik['fn']:,} kasus terdeteksi</div>
-          </div>
-        </div>
-        """
-    )
-
-    with st.container(key="sticky_topbar"):
-        st.markdown(kpi_html, unsafe_allow_html=True)
-        terpilih = st.segmented_control(
-            "Navigasi Utama",
-            options=TAB_OPTIONS,
-            selection_mode="single",
-            label_visibility="collapsed",
-            key="main_nav_tabs",
-            width="stretch",
-        )
-    halaman = terpilih if terpilih in TAB_OPTIONS else st.session_state["halaman_aktif"]
-    st.session_state["halaman_aktif"] = halaman
-    return halaman
+    return str(st.session_state.get("halaman_aktif", "Skrining Pasien"))

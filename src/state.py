@@ -1,4 +1,4 @@
-"""Manajemen session_state, callback formulir, validasi klinis, dan riwayat sesi."""
+"""Manajemen session_state, validasi klinis, preset 1-klik, dan riwayat sesi."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import streamlit as st
 
 from src.form_schema import NILAI_DEFAULT, OPSI_DIABETES_HAMIL
 
-HALAMAN_DEFAULT = "Ringkasan"
+HALAMAN_DEFAULT = "Skrining Pasien"
 
 
 def inisialisasi_state() -> None:
@@ -22,10 +22,12 @@ def inisialisasi_state() -> None:
         st.session_state["hasil_skrining"] = None
     if "data_formulir" not in st.session_state:
         st.session_state["data_formulir"] = dict(NILAI_DEFAULT)
+    if "auto_hitung_preset" not in st.session_state:
+        st.session_state["auto_hitung_preset"] = False
 
 
 def simpan_field_formulir(nama_field: str) -> None:
-    """Menyalin perubahan widget ke data_formulir dengan validasi klinis Sex/Diabetes."""
+    """Menyalin perubahan widget ke data_formulir dengan validasi Sex/Diabetes."""
     kunci_widget = f"input_{nama_field}"
     if kunci_widget in st.session_state:
         st.session_state["data_formulir"][nama_field] = st.session_state[kunci_widget]
@@ -64,17 +66,20 @@ def sinkronkan_widget_formulir() -> bool:
 
 
 def navigasi_ke(nama_halaman: str) -> None:
-    """Berpindah ke tab navigasi yang dipilih dan menyinkronkan segmented control."""
+    """Berpindah ke halaman yang dipilih pada sidebar."""
     st.session_state["halaman_aktif"] = nama_halaman
-    st.session_state["main_nav_tabs"] = nama_halaman
 
 
-def terapkan_preset_formulir(preset: dict[str, Any]) -> None:
-    """Menerapkan profil preset atau default ke seluruh widget formulir skrining."""
+def terapkan_preset_formulir(
+    preset: dict[str, Any],
+    langsung_hitung: bool = False,
+) -> None:
+    """Menerapkan profil preset atau reset ke seluruh widget formulir skrining."""
     st.session_state["data_formulir"] = dict(preset)
     for kunci, nilai in preset.items():
         st.session_state[f"input_{kunci}"] = nilai
     st.session_state["hasil_skrining"] = None
+    st.session_state["auto_hitung_preset"] = langsung_hitung
 
 
 def bersihkan_riwayat_skrining() -> None:
@@ -120,7 +125,7 @@ def simpan_ke_riwayat(
     if pendorong:
         pendorong_utama = str(pendorong[0]["Label_Fitur"])
     else:
-        pendorong_utama = "Tidak ada pendorong dominan"
+        pendorong_utama = str(hasil.get("faktor_aktif_utama", "Berdasarkan profil klinis"))
 
     faktor_utama_2: list[tuple[str, float]] = []
     df_shap_top = hasil.get("df_shap_top")
@@ -131,7 +136,7 @@ def simpan_ke_riwayat(
     entri = {
         "nomor": nomor_baru,
         "waktu": waktu_sekarang,
-        "profil_ringkas": profil_ringkas["chip_teks"],
+        "profil_ringkas": profil_ringkas["chip_teks"].replace(" (", " · ").replace(")", ""),
         "skor_risiko": float(hasil["skor_risiko"]),
         "zona_label": str(zona["label"]),
         "zona_kode": str(zona["kode"]),

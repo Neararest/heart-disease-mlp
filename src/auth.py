@@ -74,13 +74,23 @@ def logout_pengguna() -> None:
     st.session_state["hasil_skrining"] = None
     st.session_state["riwayat_skrining"] = []
     st.session_state["data_formulir"] = dict(NILAI_DEFAULT)
+    st.session_state["auto_hitung_preset"] = False
     for kunci in list(st.session_state.keys()):
         if str(kunci).startswith("input_"):
             del st.session_state[kunci]
 
 
 def render_halaman_login() -> None:
-    """Merender halaman login sederhana dan terpusat."""
+    """Merender halaman login biasa yang ringkas dan terpusat tanpa sidebar."""
+    st.markdown(
+        "<style>"
+        'section[data-testid="stSidebar"],'
+        '[data-testid="collapsedControl"],'
+        '[data-testid="stSidebarCollapsedControl"]'
+        "{display:none!important;}"
+        "</style>",
+        unsafe_allow_html=True,
+    )
     kredensial = muat_kredensial()
 
     _, col_mid, _ = st.columns([1, 1.05, 1])
@@ -91,7 +101,7 @@ def render_halaman_login() -> None:
                 rapikan_html(
                     f"""
                     <div class="cs-login-head">
-                      <div class="cs-logo-box" style="margin:0 auto 12px;">{_SVG_LOGO}</div>
+                      <div class="cs-sb-logo" style="width:42px; height:42px; margin:0 auto 12px;">{_SVG_LOGO}</div>
                       <div class="cs-title" style="font-size:1.22rem;">CardiovascularScreen</div>
                       <div class="cs-sub" style="margin-top:4px;">Masuk untuk melanjutkan</div>
                     </div>

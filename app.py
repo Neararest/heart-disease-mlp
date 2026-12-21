@@ -1,4 +1,4 @@
-"""CardiovascularScreen: entry point dan router utama aplikasi Streamlit MLP + SHAP."""
+"""CardiovascularScreen: entry point dan router CardioPulse Precision Workspace."""
 
 from __future__ import annotations
 
@@ -7,12 +7,7 @@ from typing import Any
 import streamlit as st
 
 from src.auth import wajib_login
-from src.layout import (
-    ambil_metrik_skrining_medis,
-    render_brand_header,
-    render_sticky_topbar,
-    terapkan_design_system,
-)
+from src.layout import render_sidebar_nav, terapkan_design_system
 from src.predictor import (
     muat_bundel_model,
     muat_csv_evaluasi,
@@ -33,7 +28,7 @@ def main() -> None:
     st.set_page_config(
         page_title="CardiovascularScreen · Skrining Risiko Penyakit Jantung",
         layout="wide",
-        initial_sidebar_state="collapsed",
+        initial_sidebar_state="auto",
     )
     terapkan_design_system()
     inisialisasi_state()
@@ -43,7 +38,6 @@ def main() -> None:
 
     metadata = muat_metadata_deployment()
     df_eval = muat_csv_evaluasi("final_test_evaluation.csv")
-    metrik = ambil_metrik_skrining_medis(df_eval, metadata)
 
     bundel_model: dict[str, Any] | None = None
     error_model: str | None = None
@@ -52,13 +46,12 @@ def main() -> None:
     except Exception as exc:
         error_model = str(exc)
 
-    render_brand_header(metadata, error_model)
-    halaman = render_sticky_topbar(metrik)
+    halaman = render_sidebar_nav(error_model)
 
-    if halaman == "Ringkasan":
-        render_halaman_dashboard(df_eval, metadata)
-    elif halaman == "Skrining Pasien":
+    if halaman == "Skrining Pasien":
         render_halaman_skrining(bundel_model, error_model, metadata)
+    elif halaman == "Riwayat Sesi":
+        render_halaman_dashboard(df_eval, metadata)
     elif halaman == "Evaluasi Model":
         render_halaman_evaluasi(df_eval, metadata)
     elif halaman == "Analisis SHAP":
