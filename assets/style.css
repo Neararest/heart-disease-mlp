@@ -109,8 +109,23 @@ section[data-testid="stSidebar"] {
     border-right: 1px solid var(--petrol-border) !important;
 }
 
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0.45rem 0.65rem 0.1rem !important;
+    margin-bottom: 0 !important;
+}
+
 section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-    padding: 0.9rem 0.85rem 1rem !important;
+    padding: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding: 0.2rem 0.85rem 1rem !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.28rem !important;
 }
 
 @media (min-width: 1024px) {
@@ -120,16 +135,24 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
     }
 }
 
-section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button span,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg {
     color: #C7DCDA !important;
+    fill: currentColor !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover {
+    background: var(--petrol-hover) !important;
+    color: #FFFFFF !important;
 }
 
 .cs-sb-brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 2px 2px 12px;
-    margin-bottom: 8px;
+    padding: 0 2px 10px;
+    margin-bottom: 4px;
     border-bottom: 1px solid var(--petrol-border);
 }
 
@@ -165,7 +188,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button 
     border: 1px solid #215158;
     border-radius: 9px;
     padding: 9px 11px;
-    margin: 0 0 10px 0;
+    margin: 0 0 4px 0;
 }
 
 .cs-sb-model-k {
@@ -197,50 +220,75 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button 
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #7FA29F;
-    padding: 8px 8px 4px;
+    padding: 10px 12px 2px;
 }
 
-section[data-testid="stSidebar"] .stButton > button {
+section[data-testid="stSidebar"] .stButton button {
+    display: flex !important;
     justify-content: flex-start !important;
+    align-items: center !important;
     text-align: left !important;
+    width: 100% !important;
     border-radius: 8px !important;
     min-height: 38px !important;
-    padding: 6px 11px !important;
+    padding: 6px 12px !important;
     font-family: var(--font-body) !important;
     font-size: 0.89rem !important;
     box-shadow: none !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+section[data-testid="stSidebar"] .stButton button > div,
+section[data-testid="stSidebar"] .stButton button [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] .stButton button p {
+    width: 100% !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+}
+
+section[data-testid="stSidebar"] .stButton button:focus-visible {
+    outline: 2px solid var(--mint-bright) !important;
+    outline-offset: 2px !important;
+}
+
+section[data-testid="stSidebar"] .stButton button[kind="secondary"],
+section[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"] {
     background: transparent !important;
     border: 1px solid transparent !important;
     color: #D2E4E2 !important;
     font-weight: 500 !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+section[data-testid="stSidebar"] .stButton button[kind="secondary"]:hover,
+section[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"]:hover {
     background: var(--petrol-hover) !important;
+    border-color: #214B52 !important;
     color: #FFFFFF !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+section[data-testid="stSidebar"] .stButton button[kind="primary"],
+section[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] {
     background: var(--petrol-active) !important;
     border: 1px solid #255D63 !important;
     border-left: 3px solid var(--mint-bright) !important;
+    padding-left: 10px !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] p {
+section[data-testid="stSidebar"] .stButton button[kind="primary"] p,
+section[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] p {
     color: #FFFFFF !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="secondary"] p {
+section[data-testid="stSidebar"] .stButton button[kind="secondary"] p,
+section[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"] p {
     color: inherit !important;
 }
 
 .cs-sb-footer {
-    margin-top: 12px;
+    margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--petrol-border);
     font-size: 0.76rem;
@@ -251,8 +299,34 @@ section[data-testid="stSidebar"] .stButton > button[kind="secondary"] p {
 .cs-sb-user {
     color: #E6F1F0;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 2px;
     overflow-wrap: anywhere;
+}
+
+section[data-testid="stSidebar"] .st-key-btn_logout button[kind="secondary"],
+section[data-testid="stSidebar"] .st-key-btn_logout button[data-testid="stBaseButton-secondary"] {
+    margin-top: 6px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid #26545B !important;
+    color: #D2E4E2 !important;
+    font-weight: 600 !important;
+    min-height: 36px !important;
+}
+
+section[data-testid="stSidebar"] .st-key-btn_logout button > div,
+section[data-testid="stSidebar"] .st-key-btn_logout button [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] .st-key-btn_logout button p {
+    text-align: center !important;
+    justify-content: center !important;
+}
+
+section[data-testid="stSidebar"] .st-key-btn_logout button[kind="secondary"]:hover,
+section[data-testid="stSidebar"] .st-key-btn_logout button[data-testid="stBaseButton-secondary"]:hover {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #FECACA !important;
 }
 
 /* Page Header (clean, single purpose per view) */
