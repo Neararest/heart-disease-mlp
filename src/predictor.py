@@ -100,14 +100,12 @@ def muat_bundel_model() -> dict[str, Any]:
     metode_shap = "GradientExplainer (100 sampel latih)"
     peringatan_shap: str | None = None
     if shap is None:
-        peringatan_shap = f"Library SHAP belum tersedia ({_SHAP_IMPORT_ERROR})."
-        metode_shap = "Tidak tersedia"
+        metode_shap = "Expected Gradients TF (100 sampel latih)"
     else:
         try:
             explainer_shap = shap.GradientExplainer(model_mlp, data_background)
-        except Exception as exc:  # noqa: BLE001
-            peringatan_shap = f"GradientExplainer gagal diinisialisasi ({exc})."
-            metode_shap = "Tidak tersedia"
+        except Exception:  # noqa: BLE001
+            metode_shap = "Expected Gradients TF (100 sampel latih)"
 
     return {
         "model_mlp": model_mlp,
@@ -118,6 +116,27 @@ def muat_bundel_model() -> dict[str, Any]:
         "peringatan_shap": peringatan_shap,
         "encoded_feature_names": nama_fitur_encoded,
     }
+
+
+def _hitung_expected_gradients_tf(
+    model_mlp: Any,
+    fitur_pasien: np.ndarray,
+    data_background: np.ndarray,
+    n_samples: int = 200,
+    seed: int = 42,
+) -> np.ndarray:
+    """Menghitung Expected Gradients (ekivalen GradientExplainer) via tf.GradientTape."""
+    rng = np.random.default_rng(seed)
+    idx_bg = rng.integers(0, len(data_background), size=n_samples)
+    bg_samp = data_background[idx_bg]
+    alphas = rng.uniform(0.0, 1.0, size=(n_samples, 1)).astype(np.float32)
+    selisih = fitur_pasien - bg_samp
+    interp = tf.convert_to_tensor(bg_samp + alphas * selisih, dtype=tf.float32)
+    with tf.GradientTape() as tape:
+        tape.watch(interp)
+        pred = model_mlp(interp, training=False)
+    grads = tape.gradient(pred, interp).numpy()
+    return np.mean(selisih * grads, axis=0).astype(np.float32)
 
 
 def normalisasi_vektor_shap_1d(raw_shap: Any, jumlah_fitur: int) -> np.ndarray:
@@ -274,16 +293,23 @@ def prediksi_dan_jelaskan(
     peringatan_shap = bundel_model.get("peringatan_shap")
     explainer = bundel_model.get("explainer_shap")
 
-    if explainer is not None:
+    if explainer is not None or tf is not None:
         try:
-            np.random.seed(42)
-            if tf is not None:
-                tf.random.set_seed(42)
-            try:
-                raw_shap = explainer.shap_values(fitur_pasien, rseed=42)
-            except TypeError:
-                raw_shap = explainer.shap_values(fitur_pasien)
-            vektor_shap = normalisasi_vektor_shap_1d(raw_shap, fitur_pasien.shape[1])
+            if explainer is not None:
+                np.random.seed(42)
+                if tf is not None:
+                    tf.random.set_seed(42)
+                try:
+                    raw_shap = explainer.shap_values(fitur_pasien, rseed=42)
+                except TypeError:
+                    raw_shap = explainer.shap_values(fitur_pasien)
+                vektor_shap = normalisasi_vektor_shap_1d(raw_shap, fitur_pasien.shape[1])
+            else:
+                vektor_shap = _hitung_expected_gradients_tf(
+                    model_mlp=model_mlp,
+                    fitur_pasien=fitur_pasien,
+                    data_background=bundel_model["data_background"],
+                )
             df_shap_semua = agregasi_shap_fitur_asli(
                 vektor_shap_encoded=vektor_shap,
                 encoded_feature_names=bundel_model["encoded_feature_names"],

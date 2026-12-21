@@ -795,12 +795,12 @@ def buat_altair_shap_lokal(df_shap_top: pd.DataFrame) -> alt.Chart:
     df_p = df_shap_top.copy()
     df_p["Nilai"] = df_p["Nilai_SHAP"].astype(float)
     df_p["Arah"] = np.where(df_p["Nilai"] >= 0, "Menaikkan risiko", "Menurunkan risiko")
-    return (
+    bars = (
         alt.Chart(df_p)
         .mark_bar()
         .encode(
             x=alt.X("Nilai:Q", title="Kontribusi SHAP"),
-            y=alt.Y("Label_Fitur:N", sort=alt.EncodingSortField(field="Nilai", order="descending"), title=None, axis=alt.Axis(labelLimit=200)),
+            y=alt.Y("Label_Fitur:N", sort=alt.EncodingSortField(field="Nilai", order="descending"), title=None, axis=alt.Axis(labelLimit=190)),
             color=alt.Color(
                 "Arah:N",
                 scale=alt.Scale(domain=["Menaikkan risiko", "Menurunkan risiko"], range=[WARNA_RISIKO, WARNA_PROTEKTIF]),
@@ -812,7 +812,11 @@ def buat_altair_shap_lokal(df_shap_top: pd.DataFrame) -> alt.Chart:
                 alt.Tooltip("Nilai:Q", title="Nilai SHAP", format="+.4f"),
             ],
         )
-        .properties(height=300)
+    )
+    garis_nol = alt.Chart(pd.DataFrame({"x": [0.0]})).mark_rule(color=WARNA_SEKUNDER, strokeWidth=1.1).encode(x="x:Q")
+    return (
+        (bars + garis_nol)
+        .properties(height=290)
         .interactive(bind_y=False)
         .configure_view(strokeWidth=0)
         .configure_axis(labelColor=WARNA_TEKS, titleColor=WARNA_SEKUNDER, gridColor=WARNA_BORDER)
